@@ -195,135 +195,237 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. MAIN APP SHELL                                                     -->
+  <!-- 3. MAIN APP SHELL (Mobile iOS Layout + Desktop Mac/Windows Sidebar)   -->
   <!-- ===================================================================== -->
-  <div id="app-shell" class="hidden max-w-md mx-auto min-h-screen bg-ios-bg dark:bg-ios-darkBg md:shadow-2xl md:border-x md:border-slate-200/80 md:dark:border-slate-800 flex flex-col relative">
+  <div id="app-shell" class="hidden max-w-md lg:max-w-none mx-auto min-h-screen bg-ios-bg dark:bg-ios-darkBg md:shadow-2xl lg:shadow-none md:border-x lg:border-x-0 md:border-slate-200/80 md:dark:border-slate-800 flex flex-col lg:flex-row relative">
 
-    <!-- Sticky iOS Header -->
-    <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 ios-glass border-b border-slate-200/60 dark:border-slate-800/80 px-4 pb-3 safe-top">
-      <div class="flex items-center justify-between">
-        <h1 id="header-title" class="text-xl font-bold tracking-tight">Dashboard</h1>
-        <div class="flex items-center gap-1.5">
-          <button id="privacy-toggle-btn" onclick="togglePrivacyMode()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Toggle Privacy Mode">
-            <i id="privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
+    <!-- Desktop Left Sidebar (Mac / Windows / Landscape Tablet) -->
+    <aside class="hidden lg:flex flex-col w-64 shrink-0 sticky top-0 h-screen bg-white dark:bg-ios-darkCard border-r border-slate-200/80 dark:border-slate-800 p-4 justify-between z-30">
+      <div class="space-y-5">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 px-2 pt-1">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-ios-blue to-indigo-600 flex items-center justify-center text-white shadow-md shadow-blue-500/25 shrink-0">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-base font-bold tracking-tight leading-tight">ClearLedger</p>
+            <p class="text-[11px] text-slate-400">Personal Wealth</p>
+          </div>
+        </div>
+
+        <!-- Primary Desktop Actions -->
+        <div class="space-y-2">
+          <button onclick="openTransactionModal()" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-ios-blue hover:bg-blue-600 text-white text-xs font-semibold shadow-sm shadow-blue-500/20 active:scale-[0.98] transition">
+            <i data-lucide="plus" class="w-4 h-4"></i> New Transaction
           </button>
-          <button id="header-settings-btn" onclick="switchTab('settings')" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Insights & Settings">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <button onclick="openCsvImportModal()" class="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-ios-darkElevated dark:hover:bg-slate-700/70 text-slate-700 dark:text-slate-200 text-xs font-semibold active:scale-[0.98] transition">
+            <i data-lucide="file-up" class="w-3.5 h-3.5 text-ios-blue"></i> Import Bank CSV
           </button>
-          <button onclick="lockApp()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Lock App">
-            <i data-lucide="lock" class="w-4 h-4"></i>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <nav class="space-y-1">
+          <button onclick="switchTab('dashboard')" data-sidebar-tab="dashboard" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-ios-blue/10 text-ios-blue">
+            <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+            <span>Dashboard</span>
+          </button>
+          <button onclick="switchTab('transactions')" data-sidebar-tab="transactions" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated">
+            <i data-lucide="arrow-left-right" class="w-4 h-4 shrink-0"></i>
+            <span>Activity</span>
+          </button>
+          <button onclick="switchTab('wealth')" data-sidebar-tab="wealth" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated">
+            <i data-lucide="landmark" class="w-4 h-4 shrink-0"></i>
+            <span>Wealth &amp; Net Worth</span>
+          </button>
+          <button onclick="switchTab('insights')" data-sidebar-tab="insights" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated">
+            <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+            <span>Insights</span>
+          </button>
+          <button onclick="switchTab('plan')" data-sidebar-tab="plan" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated">
+            <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+            <span>Plan &amp; Budgets</span>
+          </button>
+          <button onclick="switchTab('settings')" data-sidebar-tab="settings" class="sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer: Live Net Worth + Quick Controls -->
+      <div class="space-y-3 pt-4 border-t border-slate-200/70 dark:border-slate-800">
+        <div onclick="switchTab('wealth')" class="p-3 rounded-2xl bg-slate-50 dark:bg-ios-darkElevated/60 border border-slate-200/60 dark:border-slate-700/60 cursor-pointer hover:border-ios-blue/50 transition">
+          <div class="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+            <span>Net Worth</span>
+            <i data-lucide="arrow-up-right" class="w-3 h-3 text-ios-blue"></i>
+          </div>
+          <p id="sidebar-net-worth" class="text-lg font-bold tracking-tight mt-0.5 sensitive-amount">$0.00</p>
+        </div>
+
+        <div class="flex items-center justify-between gap-1.5 px-1">
+          <button onclick="toggleDarkMode()" class="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200/70 dark:hover:bg-slate-700 transition" title="Toggle Dark Mode">
+            <i data-lucide="moon" class="w-3.5 h-3.5 text-indigo-500"></i> Theme
+          </button>
+          <button onclick="pushToGist()" class="p-2 rounded-xl bg-slate-100 dark:bg-ios-darkElevated text-ios-blue hover:bg-ios-blue/10 transition" title="Push to Cloud Sync">
+            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+          </button>
+          <button onclick="pullFromGist()" class="p-2 rounded-xl bg-slate-100 dark:bg-ios-darkElevated text-ios-green hover:bg-ios-green/10 transition" title="Pull from Cloud Sync">
+            <i data-lucide="cloud-download" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
+    </aside>
 
-      <!-- Month Selector Bar -->
-      <div id="month-selector-bar" class="mt-2.5 flex items-center justify-between bg-white dark:bg-ios-darkCard rounded-xl px-2 py-1.5 shadow-sm border border-slate-200/50 dark:border-slate-800">
-        <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-ios-darkElevated active:scale-90 transition text-ios-blue">
-          <i data-lucide="chevron-left" class="w-5 h-5"></i>
-        </button>
-        <span id="current-month-label" class="text-sm font-semibold tracking-tight">December 2026</span>
-        <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-ios-darkElevated active:scale-90 transition text-ios-blue">
-          <i data-lucide="chevron-right" class="w-5 h-5"></i>
-        </button>
+    <!-- Main Right Column (Full width on mobile, flexible on desktop) -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Sticky Header (iOS style on mobile, spacious toolbar on desktop) -->
+    <header class="sticky top-0 z-30 bg-ios-bg/85 dark:bg-ios-darkBg/85 ios-glass border-b border-slate-200/60 dark:border-slate-800/80 px-4 lg:px-8 pb-3 lg:py-4 safe-top">
+      <div class="max-w-6xl mx-auto w-full flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
+        <div class="flex items-center justify-between">
+          <h1 id="header-title" class="text-xl lg:text-2xl font-bold tracking-tight">Dashboard</h1>
+          <div class="flex items-center gap-1.5 lg:hidden">
+            <button id="privacy-toggle-btn" onclick="togglePrivacyMode()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Toggle Privacy Mode">
+              <i id="privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button id="header-settings-btn" onclick="switchTab('settings')" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Settings">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+            </button>
+            <button onclick="lockApp()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Lock App">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Month Selector Bar -->
+          <div id="month-selector-bar" class="flex-1 lg:flex-none lg:w-56 flex items-center justify-between bg-white dark:bg-ios-darkCard rounded-xl px-2 py-1.5 shadow-sm border border-slate-200/50 dark:border-slate-800">
+            <button onclick="changeMonth(-1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-ios-darkElevated active:scale-90 transition text-ios-blue">
+              <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+            <span id="current-month-label" class="text-sm font-semibold tracking-tight">December 2026</span>
+            <button onclick="changeMonth(1)" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-ios-darkElevated active:scale-90 transition text-ios-blue">
+              <i data-lucide="chevron-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- Desktop Right Header Controls -->
+          <div class="hidden lg:flex items-center gap-2">
+            <button onclick="togglePrivacyMode()" class="p-2.5 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ios-darkElevated active:scale-95 transition" title="Toggle Privacy Mode">
+              <i id="privacy-icon-desktop" data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button onclick="lockApp()" class="p-2.5 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/60 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-ios-darkElevated active:scale-95 transition" title="Lock App">
+              <i data-lucide="lock" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </header>
 
     <!-- Main Scrollable Content -->
-    <main class="flex-1 px-4 pt-4 pb-28 space-y-4 overflow-x-hidden">
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 lg:px-8 pt-4 lg:pt-6 pb-28 lg:pb-12 space-y-4 lg:space-y-6 overflow-x-hidden">
 
       <!-- =============================================================== -->
       <!-- TAB 1: DASHBOARD                                                -->
       <!-- =============================================================== -->
-      <section id="tab-dashboard" class="space-y-4">
-        <!-- Hero Net Balance Card -->
-        <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-ios-darkCard dark:via-[#232326] dark:to-ios-darkCard text-white p-5 shadow-lg border border-slate-700/40">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Net Balance</span>
-            <span id="dash-savings-rate" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">0% Saved</span>
-          </div>
-          <div id="dash-net-balance" class="text-3xl font-bold tracking-tight mt-1 sensitive-amount">$0.00</div>
-
-          <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <p class="text-[11px] text-slate-400">Income</p>
-                <p id="dash-income" class="text-sm font-semibold truncate sensitive-amount">$0.00</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
-                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <p class="text-[11px] text-slate-400">Expenses</p>
-                <p id="dash-expenses" class="text-sm font-semibold truncate sensitive-amount">$0.00</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Quick Net Worth Summary Card -->
-        <div onclick="switchTab('wealth')" class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 cursor-pointer active:scale-[0.99] transition">
-          <div class="flex items-center justify-between">
+      <section id="tab-dashboard" class="space-y-4 lg:space-y-5">
+        <!-- Top KPI Grid (1 col mobile, 12-col split desktop) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+          <!-- Hero Net Balance Card -->
+          <div class="lg:col-span-6 rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 dark:from-ios-darkCard dark:via-[#232326] dark:to-ios-darkCard text-white p-5 lg:p-6 shadow-lg border border-slate-700/40 flex flex-col justify-between">
             <div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Worth</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-300 uppercase tracking-wider">Net Balance</span>
+                <span id="dash-savings-rate" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300">0% Saved</span>
               </div>
-              <div id="dash-net-worth" class="text-2xl font-bold tracking-tight mt-0.5 sensitive-amount">$0.00</div>
+              <div id="dash-net-balance" class="text-3xl lg:text-4xl font-bold tracking-tight mt-1.5 sensitive-amount">$0.00</div>
             </div>
-            <div class="text-right">
-              <span class="text-xs font-semibold text-ios-blue flex items-center justify-end gap-0.5">Wealth <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 sensitive-amount">
-                <span id="dash-nw-assets" class="text-ios-green font-semibold">$0</span> •
-                <span id="dash-nw-liab" class="text-ios-red font-semibold">-$0</span>
-              </p>
-            </div>
-          </div>
-        </div>
 
-        <!-- Safe-to-Spend Card -->
-        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-ios-blue"></span>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Safe-to-Spend</span>
+            <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[11px] text-slate-400">Income</p>
+                  <p id="dash-income" class="text-sm font-semibold truncate sensitive-amount">$0.00</p>
+                </div>
               </div>
-              <div id="sts-total" class="text-2xl font-bold tracking-tight mt-1 sensitive-amount">$0.00</div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Remaining for this month</p>
-            </div>
-            <div class="text-right bg-ios-blue/10 dark:bg-ios-blue/15 rounded-xl px-3 py-2 shrink-0">
-              <p class="text-[10px] font-semibold uppercase tracking-wider text-ios-blue">Daily Allowance</p>
-              <p id="sts-daily" class="text-base font-bold text-ios-blue sensitive-amount">$0.00/day</p>
-              <p id="sts-days-left" class="text-[10px] text-slate-500 dark:text-slate-400">0 days left</p>
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-[11px] text-slate-400">Expenses</p>
+                  <p id="dash-expenses" class="text-sm font-semibold truncate sensitive-amount">$0.00</p>
+                </div>
+              </div>
             </div>
           </div>
 
-          <button type="button" onclick="toggleStsBreakdown()" class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 w-full flex items-center justify-between text-xs font-medium text-ios-blue">
-            <span>See breakdown</span>
-            <i id="sts-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
-          </button>
+          <!-- Right KPI Stack: Quick Net Worth + Safe-to-Spend -->
+          <div class="lg:col-span-6 space-y-4">
+            <!-- Quick Net Worth Summary Card -->
+            <div onclick="switchTab('wealth')" class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 cursor-pointer hover:border-ios-blue/40 active:scale-[0.99] transition">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Worth</span>
+                  </div>
+                  <div id="dash-net-worth" class="text-2xl font-bold tracking-tight mt-0.5 sensitive-amount">$0.00</div>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-semibold text-ios-blue flex items-center justify-end gap-0.5">Wealth <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 sensitive-amount">
+                    <span id="dash-nw-assets" class="text-ios-green font-semibold">$0</span> •
+                    <span id="dash-nw-liab" class="text-ios-red font-semibold">-$0</span>
+                  </p>
+                </div>
+              </div>
+            </div>
 
-          <div id="sts-breakdown" class="hidden mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-ios-darkElevated/60 rounded-xl p-3">
-            <div class="flex justify-between">
-              <span>Monthly Income</span>
-              <span id="sts-b-income" class="font-semibold text-ios-green sensitive-amount">+$0.00</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Month-to-Date Expenses</span>
-              <span id="sts-b-expenses" class="font-semibold text-ios-red sensitive-amount">-$0.00</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Upcoming Unpaid Bills</span>
-              <span id="sts-b-bills" class="font-semibold text-ios-orange sensitive-amount">-$0.00</span>
-            </div>
-            <div class="flex justify-between">
-              <span>Sinking Fund Set-Asides</span>
-              <span id="sts-b-sinking" class="font-semibold text-ios-blue sensitive-amount">-$0.00</span>
+            <!-- Safe-to-Spend Card -->
+            <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-ios-blue"></span>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Safe-to-Spend</span>
+                  </div>
+                  <div id="sts-total" class="text-2xl font-bold tracking-tight mt-1 sensitive-amount">$0.00</div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Remaining for this month</p>
+                </div>
+                <div class="text-right bg-ios-blue/10 dark:bg-ios-blue/15 rounded-xl px-3 py-2 shrink-0">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-ios-blue">Daily Allowance</p>
+                  <p id="sts-daily" class="text-base font-bold text-ios-blue sensitive-amount">$0.00/day</p>
+                  <p id="sts-days-left" class="text-[10px] text-slate-500 dark:text-slate-400">0 days left</p>
+                </div>
+              </div>
+
+              <button type="button" onclick="toggleStsBreakdown()" class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 w-full flex items-center justify-between text-xs font-medium text-ios-blue">
+                <span>See breakdown</span>
+                <i id="sts-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+              </button>
+
+              <div id="sts-breakdown" class="hidden mt-2.5 space-y-1.5 text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-ios-darkElevated/60 rounded-xl p-3">
+                <div class="flex justify-between">
+                  <span>Monthly Income</span>
+                  <span id="sts-b-income" class="font-semibold text-ios-green sensitive-amount">+$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Month-to-Date Expenses</span>
+                  <span id="sts-b-expenses" class="font-semibold text-ios-red sensitive-amount">-$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Upcoming Unpaid Bills</span>
+                  <span id="sts-b-bills" class="font-semibold text-ios-orange sensitive-amount">-$0.00</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>Sinking Fund Set-Asides</span>
+                  <span id="sts-b-sinking" class="font-semibold text-ios-blue sensitive-amount">-$0.00</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -331,39 +433,44 @@
         <!-- Dashboard Alert Pills -->
         <div id="dash-alerts-bar" class="hidden flex flex-wrap gap-2"></div>
 
-        <!-- Overall Monthly Budget Progress -->
-        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-semibold">Monthly Budget</span>
-            <span id="dash-budget-text" class="text-xs font-medium text-slate-500 dark:text-slate-400 sensitive-amount">$0 / $0</span>
-          </div>
-          <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkElevated rounded-full overflow-hidden">
-            <div id="dash-budget-bar" class="h-full bg-ios-green rounded-full transition-all duration-500" style="width: 0%"></div>
-          </div>
-          <div class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-slate-400">
-            <span id="dash-budget-pct">0% used</span>
-            <span id="dash-budget-rem" class="sensitive-amount">$0 remaining</span>
-          </div>
-        </div>
+        <!-- Lower Dashboard Grid: Budget & Donut Left, Recent Activity Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <div class="lg:col-span-5 space-y-4">
+            <!-- Overall Monthly Budget Progress -->
+            <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold">Monthly Budget</span>
+                <span id="dash-budget-text" class="text-xs font-medium text-slate-500 dark:text-slate-400 sensitive-amount">$0 / $0</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkElevated rounded-full overflow-hidden">
+                <div id="dash-budget-bar" class="h-full bg-ios-green rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex items-center justify-between mt-2 text-xs text-slate-500 dark:text-slate-400">
+                <span id="dash-budget-pct">0% used</span>
+                <span id="dash-budget-rem" class="sensitive-amount">$0 remaining</span>
+              </div>
+            </div>
 
-        <!-- Spending Breakdown Donut Chart -->
-        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-          <h3 class="text-sm font-semibold mb-3">Spending by Category</h3>
-          <div id="dash-chart-container" class="relative h-52 flex items-center justify-center">
-            <canvas id="spending-donut-chart"></canvas>
-            <div id="dash-chart-empty" class="hidden text-center text-xs text-slate-400">
-              No expenses recorded for this month.
+            <!-- Spending Breakdown Donut Chart -->
+            <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+              <h3 class="text-sm font-semibold mb-3">Spending by Category</h3>
+              <div id="dash-chart-container" class="relative h-56 flex items-center justify-center">
+                <canvas id="spending-donut-chart"></canvas>
+                <div id="dash-chart-empty" class="hidden text-center text-xs text-slate-400">
+                  No expenses recorded for this month.
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- Recent Transactions -->
-        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-semibold">Recent Activity</h3>
-            <button onclick="switchTab('transactions')" class="text-xs font-medium text-ios-blue">See All</button>
+          <!-- Recent Transactions -->
+          <div class="lg:col-span-7 bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200/50 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold">Recent Activity</h3>
+              <button onclick="switchTab('transactions')" class="text-xs font-medium text-ios-blue hover:underline">See All</button>
+            </div>
+            <div id="dash-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
           </div>
-          <div id="dash-recent-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
         </div>
       </section>
 
@@ -373,11 +480,32 @@
       <section id="tab-transactions" class="hidden space-y-4">
         <div class="flex items-center gap-2">
           <button onclick="openCsvImportModal()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-sm active:scale-95 transition">
-            <i data-lucide="file-up" class="w-4 h-4"></i> Import Bank CSV
+            <i data-lucide="file-up" class="w-4 h-4"></i> Import CSV
           </button>
-          <button onclick="openRulesModal()" class="flex items-center justify-center gap-1.5 py-2.5 px-3.5 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95 transition">
+          <button onclick="openRulesModal()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95 transition">
             <i data-lucide="wand-2" class="w-4 h-4 text-ios-purple"></i> Rules
           </button>
+          <button id="tx-bulk-toggle-btn" onclick="toggleBulkSelectMode()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white dark:bg-ios-darkCard border border-slate-200/70 dark:border-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 active:scale-95 transition">
+            <i data-lucide="check-square" class="w-4 h-4 text-ios-blue"></i> <span id="tx-bulk-toggle-label">Select</span>
+          </button>
+        </div>
+
+        <!-- Bulk Action Bar (Visible in Select Mode) -->
+        <div id="tx-bulk-bar" class="hidden bg-slate-900 dark:bg-ios-darkCard text-white rounded-2xl p-3 shadow-lg border border-slate-700/60 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="tx-bulk-count" class="font-bold">0 selected</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="selectAllVisibleTx()" class="text-ios-teal font-semibold">Select All</button>
+              <button type="button" onclick="clearBulkSelection()" class="text-slate-400 font-semibold">Clear</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="tx-bulk-category" class="flex-1 text-xs rounded-xl bg-slate-800 dark:bg-ios-darkElevated text-white px-2.5 py-2 border border-slate-700 focus:outline-none"></select>
+            <button type="button" onclick="bulkApplyCategory()" class="px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold active:scale-95 transition shrink-0">Move</button>
+            <button type="button" onclick="confirmBulkDelete()" class="p-2 rounded-xl bg-ios-red/20 text-ios-red active:scale-95 transition shrink-0" title="Delete Selected">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
         </div>
 
         <div id="tx-detected-pill" class="hidden"></div>
@@ -411,45 +539,50 @@
       <!-- =============================================================== -->
       <!-- TAB 2.5: WEALTH (NET WORTH, ACCOUNTS & REGISTERED ROOM)         -->
       <!-- =============================================================== -->
-      <section id="tab-wealth" class="hidden space-y-4">
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-200/80 dark:bg-ios-darkCard">
+      <section id="tab-wealth" class="hidden space-y-4 lg:space-y-5">
+        <div class="grid grid-cols-2 max-w-md p-1 rounded-xl bg-slate-200/80 dark:bg-ios-darkCard">
           <button id="seg-nw-btn" onclick="switchWealthSegment('overview')" class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition">Net Worth &amp; Accounts</button>
           <button id="seg-reg-btn" onclick="switchWealthSegment('registered')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">TFSA / RRSP / FHSA</button>
         </div>
 
         <!-- SUBTAB A: NET WORTH & ACCOUNTS -->
-        <div id="subtab-wealth-overview" class="space-y-4">
-          <!-- Net Worth Hero Card -->
-          <div class="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 dark:from-ios-darkCard dark:via-[#1e1e28] dark:to-ios-darkCard text-white p-5 shadow-lg border border-indigo-500/20">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Total Net Worth</span>
-              <button onclick="manualNetWorthSnapshot()" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 active:scale-95 transition">
-                <i data-lucide="camera" class="w-3 h-3"></i> Snapshot
-              </button>
-            </div>
-            <div id="nw-hero-total" class="text-3xl font-bold tracking-tight mt-1 sensitive-amount">$0.00</div>
-            <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+        <div id="subtab-wealth-overview" class="space-y-4 lg:space-y-5">
+          <!-- Hero + Trend Chart Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5">
+            <!-- Net Worth Hero Card -->
+            <div class="lg:col-span-5 rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 dark:from-ios-darkCard dark:via-[#1e1e28] dark:to-ios-darkCard text-white p-5 lg:p-6 shadow-lg border border-indigo-500/20 flex flex-col justify-between">
               <div>
-                <p class="text-[11px] text-slate-400">Total Assets</p>
-                <p id="nw-hero-assets" class="text-sm font-semibold text-emerald-400 sensitive-amount">$0.00</p>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Total Net Worth</span>
+                  <button onclick="manualNetWorthSnapshot()" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 active:scale-95 transition">
+                    <i data-lucide="camera" class="w-3 h-3"></i> Snapshot
+                  </button>
+                </div>
+                <div id="nw-hero-total" class="text-3xl lg:text-4xl font-bold tracking-tight mt-2 sensitive-amount">$0.00</div>
               </div>
-              <div>
-                <p class="text-[11px] text-slate-400">Total Liabilities</p>
-                <p id="nw-hero-liabilities" class="text-sm font-semibold text-rose-400 sensitive-amount">$0.00</p>
+              <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+                <div>
+                  <p class="text-[11px] text-slate-400">Total Assets</p>
+                  <p id="nw-hero-assets" class="text-sm font-semibold text-emerald-400 sensitive-amount">$0.00</p>
+                </div>
+                <div>
+                  <p class="text-[11px] text-slate-400">Total Liabilities</p>
+                  <p id="nw-hero-liabilities" class="text-sm font-semibold text-rose-400 sensitive-amount">$0.00</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- Net Worth History Line Chart -->
-          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="text-sm font-semibold">Net Worth Trend</h3>
-              <span id="nw-delta-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500">—</span>
-            </div>
-            <div class="relative h-44 flex items-center justify-center">
-              <canvas id="networth-line-chart"></canvas>
-              <div id="nw-chart-empty" class="hidden text-center text-xs text-slate-400">
-                Add accounts to start tracking your net worth trend.
+            <!-- Net Worth History Line Chart -->
+            <div class="lg:col-span-7 bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200/50 dark:border-slate-800">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-semibold">Net Worth Trend</h3>
+                <span id="nw-delta-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500">—</span>
+              </div>
+              <div class="relative h-44 lg:h-48 flex items-center justify-center">
+                <canvas id="networth-line-chart"></canvas>
+                <div id="nw-chart-empty" class="hidden text-center text-xs text-slate-400">
+                  Add accounts to start tracking your net worth trend.
+                </div>
               </div>
             </div>
           </div>
@@ -467,28 +600,31 @@
             </div>
           </div>
 
-          <!-- Assets List -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-green">Assets</span>
-              <span id="assets-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+          <!-- Assets & Liabilities Side-by-Side on Desktop -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-5 items-start">
+            <!-- Assets List -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-green">Assets</span>
+                <span id="assets-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+              </div>
+              <div id="accounts-assets-list" class="space-y-2"></div>
             </div>
-            <div id="accounts-assets-list" class="space-y-2"></div>
-          </div>
 
-          <!-- Liabilities List -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-red">Liabilities</span>
-              <span id="liabilities-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+            <!-- Liabilities List -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between px-1">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-red">Liabilities</span>
+                <span id="liabilities-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+              </div>
+              <div id="accounts-liabilities-list" class="space-y-2"></div>
             </div>
-            <div id="accounts-liabilities-list" class="space-y-2"></div>
           </div>
         </div>
 
         <!-- SUBTAB B: REGISTERED CONTRIBUTION ROOM (TFSA / RRSP / FHSA) -->
         <div id="subtab-wealth-registered" class="hidden space-y-4">
-          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
+          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
             <div>
               <p class="text-xs text-slate-500 dark:text-slate-400">Total Registered Investments</p>
               <p id="reg-total-balance" class="text-2xl font-bold mt-0.5 sensitive-amount">$0.00</p>
@@ -501,7 +637,7 @@
             </button>
           </div>
 
-          <div id="registered-accounts-list" class="space-y-3"></div>
+          <div id="registered-accounts-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
 
           <p class="text-[11px] text-center text-slate-400 px-2">
             Enter your available CRA contribution room per account. Transfers into a TFSA, RRSP, or FHSA can automatically update your contributed amount.
@@ -509,35 +645,52 @@
         </div>
       </section>
 
-      <!-- TAB 3: BUDGETS (WITH ROLLOVER SUPPORT)                          -->
       <!-- =============================================================== -->
-      <section id="tab-budgets" class="hidden space-y-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Category Caps</h2>
-            <p class="text-[11px] text-slate-400">Tap any category to edit limit or enable rollover</p>
+      <!-- TAB 3: INSIGHTS (DEDICATED ANALYTICS TAB)                       -->
+      <!-- =============================================================== -->
+      <section id="tab-insights" class="hidden space-y-5">
+        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200/50 dark:border-slate-800">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-semibold">6-Month Income vs. Expenses</h3>
+              <p class="text-[11px] text-slate-400">Cashflow overview — full timeframe analytics coming in Upgrade 7</p>
+            </div>
           </div>
-          <button onclick="openCategoryModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-ios-blue/10 text-ios-blue text-xs font-semibold active:scale-95 transition">
-            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Category
-          </button>
+          <div class="relative h-56 lg:h-64">
+            <canvas id="cashflow-bar-chart"></canvas>
+          </div>
         </div>
-
-        <div id="budgets-list" class="space-y-3"></div>
       </section>
 
       <!-- =============================================================== -->
-      <!-- TAB 4: PLAN (CALENDAR & BILLS, SINKING FUNDS, GOALS)            -->
+      <!-- TAB 4: PLAN & BUDGETS (BUDGETS, CALENDAR & BILLS, FUNDS, GOALS) -->
       <!-- =============================================================== -->
       <section id="tab-plan" class="hidden space-y-4">
-        <div class="grid grid-cols-3 p-1 rounded-xl bg-slate-200/80 dark:bg-ios-darkCard">
-          <button id="seg-cal-btn" onclick="switchPlanSegment('calendar')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition">Calendar &amp; Bills</button>
-          <button id="seg-sinking-btn" onclick="switchPlanSegment('sinking')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition">Sinking Funds</button>
+        <div class="grid grid-cols-4 max-w-lg p-1 rounded-xl bg-slate-200/80 dark:bg-ios-darkCard">
+          <button id="seg-cal-btn" onclick="switchPlanSegment('calendar')" class="py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition">Calendar</button>
+          <button id="seg-budgets-btn" onclick="switchPlanSegment('budgets')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition">Budgets</button>
+          <button id="seg-sinking-btn" onclick="switchPlanSegment('sinking')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition">Sinking</button>
           <button id="seg-goals-btn" onclick="switchPlanSegment('goals')" class="py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition">Goals</button>
         </div>
 
+        <!-- SUBTAB: BUDGETS (WITH ROLLOVER SUPPORT) -->
+        <div id="subtab-budgets" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Category Caps</h2>
+              <p class="text-[11px] text-slate-400">Tap any category to edit limit or enable rollover</p>
+            </div>
+            <button onclick="openCategoryModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-ios-blue/10 text-ios-blue text-xs font-semibold active:scale-95 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Category
+            </button>
+          </div>
+
+          <div id="budgets-list" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+
         <!-- SUBTAB A: CALENDAR & BILLS -->
-        <div id="subtab-calendar" class="space-y-4">
-          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+        <div id="subtab-calendar" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+          <div class="lg:col-span-5 bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 lg:p-5 shadow-sm border border-slate-200/50 dark:border-slate-800">
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-semibold">Cash Flow Calendar</h3>
               <div class="flex items-center gap-2.5 text-[10px] text-slate-500">
@@ -559,6 +712,8 @@
             </div>
           </div>
 
+          <!-- Right Column: Paydays & Bills -->
+          <div class="lg:col-span-7 space-y-5">
           <!-- Recurring Paydays -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
@@ -591,6 +746,7 @@
             </div>
             <div id="bills-list" class="space-y-2"></div>
           </div>
+          </div>
         </div>
 
         <!-- SUBTAB B: SINKING FUNDS -->
@@ -604,7 +760,7 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Fund
             </button>
           </div>
-          <div id="sinking-list" class="space-y-3"></div>
+          <div id="sinking-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
         </div>
 
         <!-- SUBTAB C: SAVINGS GOALS -->
@@ -615,21 +771,17 @@
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Goal
             </button>
           </div>
-          <div id="goals-list" class="space-y-3"></div>
+          <div id="goals-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></div>
         </div>
       </section>
 
       <!-- =============================================================== -->
-      <!-- TAB 5: INSIGHTS & SETTINGS                                      -->
+      <!-- TAB 5: SETTINGS                                                 -->
       <!-- =============================================================== -->
       <section id="tab-settings" class="hidden space-y-5">
-        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-          <h3 class="text-sm font-semibold mb-3">6-Month Income vs. Expenses</h3>
-          <div class="relative h-52">
-            <canvas id="cashflow-bar-chart"></canvas>
-          </div>
-        </div>
 
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+        <div class="space-y-5">
         <!-- Preferences -->
         <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl overflow-hidden shadow-sm border border-slate-200/50 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
           <div class="px-4 py-2.5 bg-slate-50/70 dark:bg-ios-darkElevated/40 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Preferences</div>
@@ -724,6 +876,8 @@
           </div>
         </div>
 
+        </div>
+        <div class="space-y-5">
         <!-- Cloud Sync (Private GitHub Gist) -->
         <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl overflow-hidden shadow-sm border border-slate-200/50 dark:border-slate-800">
           <div class="px-4 py-2.5 bg-slate-50/70 dark:bg-ios-darkElevated/40 flex items-center justify-between">
@@ -804,16 +958,20 @@
             </div>
           </button>
         </div>
+        </div>
+        </div>
       </section>
     </main>
 
-    <!-- Floating Quick Add Button -->
-    <button id="fab-add-tx" onclick="openTransactionModal()" class="fixed bottom-24 right-5 md:right-[calc(50%-12.5rem)] z-30 w-14 h-14 rounded-full bg-ios-blue hover:bg-blue-600 text-white shadow-lg shadow-blue-500/40 flex items-center justify-center active:scale-90 transition" title="Add Transaction">
+    </div><!-- End Main Right Column -->
+
+    <!-- Floating Quick Add Button (Mobile Only) -->
+    <button id="fab-add-tx" onclick="openTransactionModal()" class="lg:hidden fixed bottom-24 right-5 md:right-[calc(50%-12.5rem)] z-30 w-14 h-14 rounded-full bg-ios-blue hover:bg-blue-600 text-white shadow-lg shadow-blue-500/40 flex items-center justify-center active:scale-90 transition" title="Add Transaction">
       <i data-lucide="plus" class="w-7 h-7"></i>
     </button>
 
-    <!-- Sticky iOS Bottom Tab Bar -->
-    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-30 bg-white/85 dark:bg-ios-darkCard/85 ios-glass border-t border-slate-200/70 dark:border-slate-800 px-2 pt-2 safe-bottom">
+    <!-- Sticky iOS Bottom Tab Bar (Mobile Only) -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 max-w-md mx-auto z-30 bg-white/85 dark:bg-ios-darkCard/85 ios-glass border-t border-slate-200/70 dark:border-slate-800 px-2 pt-2 safe-bottom">
       <div class="grid grid-cols-5 items-center">
         <button onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-ios-blue">
           <i data-lucide="layout-grid" class="w-5 h-5"></i>
@@ -827,9 +985,9 @@
           <i data-lucide="landmark" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium">Wealth</span>
         </button>
-        <button onclick="switchTab('budgets')" data-tab="budgets" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
-          <i data-lucide="pie-chart" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Budgets</span>
+        <button onclick="switchTab('insights')" data-tab="insights" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">Insights</span>
         </button>
         <button onclick="switchTab('plan')" data-tab="plan" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
           <i data-lucide="calendar-days" class="w-5 h-5"></i>
@@ -915,7 +1073,7 @@
 
   <!-- Smart Bank CSV Importer Modal -->
   <div id="csv-modal" class="hidden fixed inset-0 z-50 bg-black/50 ios-glass flex items-end md:items-center justify-center">
-    <div class="w-full max-w-md bg-ios-card dark:bg-ios-darkCard rounded-t-3xl md:rounded-3xl p-5 animate-slide-up max-h-[92vh] overflow-y-auto space-y-4">
+    <div class="w-full max-w-md md:max-w-lg bg-ios-card dark:bg-ios-darkCard rounded-t-3xl md:rounded-3xl p-5 animate-slide-up max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold">Smart Bank CSV Importer</h3>
         <button onclick="closeModal('csv-modal')" class="p-1.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500">
@@ -923,9 +1081,26 @@
         </button>
       </div>
 
-      <!-- Step 1: Upload or Paste -->
+      <!-- Step 1: Bank Preset, Upload or Paste -->
       <div id="csv-step-input" class="space-y-3">
-        <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-5 cursor-pointer hover:border-ios-blue transition">
+        <div>
+          <label class="text-xs font-semibold text-slate-500">Canadian Bank Preset</label>
+          <select id="csv-bank-preset" onchange="onBankPresetChange()" class="w-full mt-1 text-xs font-semibold rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 border border-slate-200/70 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-ios-blue">
+            <option value="auto">Auto-Detect (Any Bank CSV)</option>
+            <option value="td">TD Bank (Chequing / Credit Card — Headerless)</option>
+            <option value="manulife">Manulife Bank (Advantage / Chequing)</option>
+            <option value="rogers">Rogers Bank (Mastercard)</option>
+            <option value="rbc">RBC (Chequing / Credit Card)</option>
+            <option value="bmo">BMO (Bank / Credit Card)</option>
+            <option value="scotia">Scotiabank (Chequing / Credit Card)</option>
+            <option value="amex">AMEX Canada (Credit Card)</option>
+            <option value="cibc">CIBC (Chequing / Credit Card — Headerless)</option>
+            <option value="tangerine">Tangerine (Chequing / Credit Card)</option>
+          </select>
+          <p id="csv-preset-hint" class="text-[11px] text-slate-400 mt-1">Automatically detects headers, preamble lines, and debit/credit columns.</p>
+        </div>
+
+        <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-4 cursor-pointer hover:border-ios-blue transition">
           <i data-lucide="upload-cloud" class="w-7 h-7 text-ios-blue mb-1.5"></i>
           <span class="text-xs font-semibold">Tap to choose a .CSV file</span>
           <span class="text-[11px] text-slate-400 mt-0.5">Bank or credit card statement</span>
@@ -934,7 +1109,7 @@
 
         <div class="text-center text-[11px] text-slate-400 font-medium">— OR PASTE CSV TEXT —</div>
 
-        <textarea id="csv-raw-text" rows="4" placeholder="Date,Description,Amount&#10;2026-12-05,UBER EATS,-32.50&#10;2026-12-06,FARM BOY MARKET,-84.20"
+        <textarea id="csv-raw-text" rows="4" placeholder="Date,Description,Amount&#10;2026-12-05,UBER *TRIP 84920 TORONTO ON,-24.50&#10;2026-12-06,TIM HORTONS #1042,-6.45"
           class="w-full text-xs font-mono rounded-xl bg-slate-100 dark:bg-ios-darkElevated p-3 focus:outline-none focus:ring-2 focus:ring-ios-blue"></textarea>
 
         <button type="button" onclick="parseCsvInput()" class="w-full py-3 rounded-xl bg-ios-blue text-white text-sm font-semibold">
@@ -943,8 +1118,13 @@
       </div>
 
       <!-- Step 2: Column Mapping & Preview -->
-      <div id="csv-step-preview" class="hidden space-y-3.5">
-        <div class="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 dark:bg-ios-darkElevated/60 p-3 rounded-xl">
+      <div id="csv-step-preview" class="hidden space-y-3">
+        <div class="flex items-center justify-between bg-ios-blue/10 text-ios-blue rounded-xl px-3 py-2 text-xs">
+          <span id="csv-active-preset-badge" class="font-semibold">Preset: Auto-Detect</span>
+          <button type="button" onclick="resetCsvModal()" class="font-bold underline">Change Bank</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-ios-darkElevated/60 p-3 rounded-xl">
           <div>
             <label class="font-semibold text-slate-500">Date Column</label>
             <select id="csv-map-date" onchange="rebuildCsvPreview()" class="w-full mt-1 rounded-lg bg-white dark:bg-ios-darkCard px-2 py-1.5 border border-slate-200 dark:border-slate-700"></select>
@@ -961,6 +1141,10 @@
             <label class="font-semibold text-slate-500">Credit Col (Optional)</label>
             <select id="csv-map-credit" onchange="rebuildCsvPreview()" class="w-full mt-1 rounded-lg bg-white dark:bg-ios-darkCard px-2 py-1.5 border border-slate-200 dark:border-slate-700"></select>
           </div>
+          <div class="col-span-2">
+            <label class="font-semibold text-slate-500">Secondary Description Col (Optional — e.g. RBC Desc 2)</label>
+            <select id="csv-map-desc2" onchange="rebuildCsvPreview()" class="w-full mt-1 rounded-lg bg-white dark:bg-ios-darkCard px-2 py-1.5 border border-slate-200 dark:border-slate-700"></select>
+          </div>
         </div>
 
         <div class="text-xs">
@@ -968,17 +1152,27 @@
           <select id="csv-account-select" class="w-full mt-1 rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2 border border-slate-200 dark:border-slate-700 focus:outline-none"></select>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
-          <input id="csv-flip-signs" type="checkbox" onchange="rebuildCsvPreview()" class="w-4 h-4 rounded text-ios-blue" />
-          <span>Flip signs (Credit card statement where charges are positive)</span>
-        </label>
+        <div class="space-y-1.5">
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input id="csv-clean-merchants" type="checkbox" checked onchange="rebuildCsvPreview()" class="w-4 h-4 rounded text-ios-blue" />
+            <span>Auto-clean merchant names (e.g., <span class="font-mono text-[10px]">MCDONALDS #21038</span> → McDonald's)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input id="csv-flip-signs" type="checkbox" onchange="rebuildCsvPreview()" class="w-4 h-4 rounded text-ios-blue" />
+            <span>Flip signs (Credit card statement where charges are positive)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <input id="csv-headerless" type="checkbox" onchange="reparseHeaderlessToggle()" class="w-4 h-4 rounded text-ios-blue" />
+            <span>Headerless CSV (Row 1 is a transaction, not column names)</span>
+          </label>
+        </div>
 
         <div class="flex items-center justify-between text-xs">
           <span id="csv-preview-summary" class="font-semibold text-slate-600 dark:text-slate-300">0 rows ready</span>
           <button type="button" onclick="resetCsvModal()" class="text-ios-blue font-semibold">Start Over</button>
         </div>
 
-        <div id="csv-preview-list" class="max-h-60 overflow-y-auto space-y-2 pr-1"></div>
+        <div id="csv-preview-list" class="max-h-56 overflow-y-auto space-y-2 pr-1"></div>
 
         <button type="button" id="csv-confirm-import-btn" onclick="commitCsvImport()" class="w-full py-3 rounded-xl bg-ios-green text-white text-sm font-semibold shadow-md">
           Import Selected Transactions
@@ -996,15 +1190,33 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-500">When importing CSV statements, matching keywords automatically assign the category.</p>
+      <p class="text-xs text-slate-500">Matching keywords auto-categorize CSV imports and can be applied retroactively to past transactions.</p>
 
-      <form id="rule-form" class="flex gap-2">
-        <input id="rule-keyword" type="text" required placeholder="Keyword (e.g. Costco)" class="flex-1 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none" />
-        <select id="rule-category" class="w-32 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-2 py-2.5 focus:outline-none"></select>
-        <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">Add</button>
+      <form id="rule-form" class="space-y-2">
+        <div class="flex gap-2">
+          <input id="rule-keyword" type="text" required placeholder="Keyword (e.g. Costco)" class="flex-1 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none" />
+          <select id="rule-category" class="w-32 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-2 py-2.5 focus:outline-none"></select>
+          <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">Add</button>
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer">
+          <input id="rule-apply-on-add" type="checkbox" checked class="w-3.5 h-3.5 rounded text-ios-blue" />
+          <span>Automatically apply new rule to existing past transactions</span>
+        </label>
       </form>
 
-      <div id="rules-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto"></div>
+      <div class="p-3 rounded-xl bg-ios-purple/10 border border-ios-purple/20 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-[11px] font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
+            <input id="rule-only-other" type="checkbox" class="w-3.5 h-3.5 rounded text-ios-purple" />
+            <span>Only recategorize "Other"</span>
+          </label>
+          <button type="button" onclick="applyRulesToPastTransactions()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-ios-purple text-white text-xs font-semibold active:scale-95 transition shrink-0">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Run All on Past
+          </button>
+        </div>
+      </div>
+
+      <div id="rules-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-60 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1370,7 +1582,17 @@
       { id: 'r17', keyword: 'amazon', category: 'Shopping' },
       { id: 'r18', keyword: 'hydro', category: 'Utilities' },
       { id: 'r19', keyword: 'rogers', category: 'Utilities' },
-      { id: 'r20', keyword: 'bell', category: 'Utilities' }
+      { id: 'r20', keyword: 'bell', category: 'Utilities' },
+      { id: 'r21', keyword: 'mcdonald', category: 'Dining & Delivery' },
+      { id: 'r22', keyword: 'shoppers', category: 'Health & Fitness' },
+      { id: 'r23', keyword: 'no frills', category: 'Groceries' },
+      { id: 'r24', keyword: 'freshco', category: 'Groceries' },
+      { id: 'r25', keyword: 'presto', category: 'Transport' },
+      { id: 'r26', keyword: 'amzn', category: 'Shopping' },
+      { id: 'r27', keyword: 'goodlife', category: 'Health & Fitness' },
+      { id: 'r28', keyword: 'telus', category: 'Utilities' },
+      { id: 'r29', keyword: 'fido', category: 'Utilities' },
+      { id: 'r30', keyword: 'lcbo', category: 'Dining & Delivery' }
     ];
 
     let appState = {
@@ -1424,7 +1646,12 @@
     let confirmCallback = null;
     let detectedRecurringCandidates = [];
 
+    // Bulk Selection runtime state
+    let bulkSelectMode = false;
+    let selectedTxIds = new Set();
+
     // CSV Importer runtime state
+    let csvRawLines = [];
     let csvParsedHeaders = [];
     let csvParsedRows = [];
     let csvPreviewItems = [];
@@ -1881,11 +2108,12 @@
 
     function applyPrivacyMode() {
       document.body.classList.toggle('privacy-active', !!appState.settings.privacyMode);
-      const icon = document.getElementById('privacy-icon');
-      if (icon) {
-        icon.setAttribute('data-lucide', appState.settings.privacyMode ? 'eye-off' : 'eye');
-        lucide.createIcons();
-      }
+      const iconName = appState.settings.privacyMode ? 'eye-off' : 'eye';
+      ['privacy-icon', 'privacy-icon-desktop'].forEach(id => {
+        const icon = document.getElementById(id);
+        if (icon) icon.setAttribute('data-lucide', iconName);
+      });
+      lucide.createIcons();
     }
 
     function togglePrivacyMode() {
@@ -1895,20 +2123,25 @@
     }
 
     function switchTab(tab) {
+      // Backwards-compatible route if anything calls switchTab('budgets')
+      if (tab === 'budgets') {
+        tab = 'plan';
+        switchPlanSegment('budgets');
+      }
       currentTab = tab;
       const titles = {
         dashboard: 'Dashboard',
         transactions: 'Activity',
         wealth: 'Wealth & Net Worth',
-        budgets: 'Budgets',
-        plan: 'Plan & Cash Flow',
-        settings: 'Insights & Settings'
+        insights: 'Insights',
+        plan: 'Plan & Budgets',
+        settings: 'Settings'
       };
       document.getElementById('header-title').textContent = titles[tab] || 'ClearLedger';
-      document.getElementById('month-selector-bar').classList.toggle('hidden', ['settings', 'wealth'].includes(tab));
+      document.getElementById('month-selector-bar').classList.toggle('hidden', ['settings', 'wealth', 'insights'].includes(tab));
       document.getElementById('fab-add-tx').classList.toggle('hidden', !['dashboard', 'transactions'].includes(tab));
 
-      ['dashboard', 'transactions', 'wealth', 'budgets', 'plan', 'settings'].forEach(t => {
+      ['dashboard', 'transactions', 'wealth', 'insights', 'plan', 'settings'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -1918,6 +2151,13 @@
         btn.classList.toggle('text-ios-blue', active);
         btn.classList.toggle('text-slate-400', !active);
         btn.classList.toggle('dark:text-slate-500', !active);
+      });
+
+      document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+        const active = btn.dataset.sidebarTab === tab;
+        btn.className = active
+          ? 'sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition bg-ios-blue/10 text-ios-blue'
+          : 'sidebar-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-ios-darkElevated';
       });
 
       const gearBtn = document.getElementById('header-settings-btn');
@@ -1950,13 +2190,16 @@
 
     function switchPlanSegment(seg) {
       currentPlanSegment = seg;
-      const map = { calendar: 'seg-cal-btn', sinking: 'seg-sinking-btn', goals: 'seg-goals-btn' };
+      const map = { calendar: 'seg-cal-btn', budgets: 'seg-budgets-btn', sinking: 'seg-sinking-btn', goals: 'seg-goals-btn' };
       Object.keys(map).forEach(k => {
         const btn = document.getElementById(map[k]);
-        btn.className = k === seg
-          ? 'py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition'
-          : 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition';
-        document.getElementById(`subtab-${k}`).classList.toggle('hidden', k !== seg);
+        if (btn) {
+          btn.className = k === seg
+            ? 'py-1.5 rounded-lg text-[11px] font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition'
+            : 'py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-400 transition';
+        }
+        const panel = document.getElementById(`subtab-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== seg);
       });
     }
 
@@ -2226,6 +2469,8 @@
         document.getElementById('dash-nw-assets').textContent = formatMoney(nwTotals.assets);
         document.getElementById('dash-nw-liab').textContent = `-${formatMoney(nwTotals.liabilities)}`;
       }
+      const sideNwEl = document.getElementById('sidebar-net-worth');
+      if (sideNwEl) sideNwEl.textContent = formatMoney(nwTotals.netWorth);
       document.getElementById('dash-income').textContent = formatMoney(income);
       document.getElementById('dash-expenses').textContent = formatMoney(expenses);
       document.getElementById('dash-savings-rate').textContent = `${savingsRate}% Saved`;
@@ -2312,7 +2557,7 @@
       return acc ? acc.name : '';
     }
 
-    function renderTxRowHTML(tx) {
+    function renderTxRowHTML(tx, allowSelect = false) {
       const isTransfer = tx.type === 'transfer';
       const isExp = tx.type === 'expense';
       const catObj = appState.categories.find(c => c.name === tx.category);
@@ -2331,9 +2576,14 @@
       }
       const amtClass = isTransfer ? 'text-ios-blue' : isExp ? 'text-slate-900 dark:text-white' : 'text-ios-green';
       const prefix = isTransfer ? '' : isExp ? '-' : '+';
+      const inSelect = allowSelect && bulkSelectMode;
+      const isChecked = inSelect && selectedTxIds.has(tx.id);
+      const clickAction = inSelect ? `toggleSelectTx('${tx.id}')` : `openTransactionModal('${tx.id}')`;
+
       return `
-        <div onclick="openTransactionModal('${tx.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer active:opacity-70 transition">
+        <div onclick="${clickAction}" class="py-3 flex items-center justify-between gap-3 cursor-pointer active:opacity-70 transition ${isChecked ? 'bg-ios-blue/5 -mx-4 px-4' : ''}">
           <div class="flex items-center gap-3 min-w-0">
+            ${inSelect ? `<div class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${isChecked ? 'bg-ios-blue border-ios-blue text-white' : 'border-slate-300 dark:border-slate-600'}">${isChecked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}</div>` : ''}
             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${dotColor}20; color: ${dotColor}">
               <i data-lucide="${iconName}" class="w-4 h-4"></i>
             </div>
@@ -2424,7 +2674,7 @@
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1 mb-1.5">${label}</p>
             <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl px-4 shadow-sm border border-slate-200/50 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
-              ${groups[dateStr].map(tx => renderTxRowHTML(tx)).join('')}
+              ${groups[dateStr].map(tx => renderTxRowHTML(tx, true)).join('')}
             </div>
           </div>
         `;
@@ -2574,9 +2824,11 @@
         countTowardRoom
       };
 
+      let prevCategory = null;
       if (id) {
         const idx = appState.transactions.findIndex(t => t.id === id);
         if (idx !== -1) {
+          prevCategory = appState.transactions[idx].category;
           applyTransactionToAccounts(appState.transactions[idx], -1);
           appState.transactions[idx] = payload;
         }
@@ -2585,11 +2837,20 @@
       }
       applyTransactionToAccounts(payload, 1);
 
+      let learnedKw = null;
+      if (payload.type === 'expense' && payload.category !== 'Other') {
+        if (!id || prevCategory !== payload.category) {
+          learnedKw = learnMerchantRule(payload.merchant, payload.category, payload.type);
+        }
+      }
+
       const scanRes = runRecurringEngine();
       closeModal('tx-modal');
       renderAll();
       if (scanRes.newlyMatchedCount || scanRes.newAlertsCount) {
         showToast(`Saved • ${scanRes.newlyMatchedCount} bill matched • ${scanRes.newAlertsCount} price alert`);
+      } else if (learnedKw) {
+        showToast(`${id ? 'Updated' : 'Added'} • Learned "${learnedKw}" → ${payload.category}`);
       } else {
         showToast(id ? 'Transaction updated' : (txFormType === 'transfer' ? 'Transfer recorded' : 'Transaction added'));
       }
@@ -2608,8 +2869,298 @@
     }
 
     // =========================================================================
-    // SMART BANK CSV IMPORTER & AUTO-CATEGORIZATION RULES
+    // BULK EDIT MODE (ACTIVITY TAB)
     // =========================================================================
+    function getFilteredMonthTransactions() {
+      const query = (document.getElementById('tx-search').value || '').toLowerCase().trim();
+      const catFilter = document.getElementById('tx-category-filter').value;
+      const accFilterEl = document.getElementById('tx-account-filter');
+      const accFilter = accFilterEl ? accFilterEl.value : 'all';
+      let list = getMonthTransactions();
+      if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
+      if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
+      if (accFilter !== 'all') list = list.filter(t => t.accountId === accFilter || t.toAccountId === accFilter);
+      if (query) {
+        list = list.filter(t =>
+          (t.merchant || '').toLowerCase().includes(query) ||
+          (t.category || '').toLowerCase().includes(query) ||
+          (t.note || '').toLowerCase().includes(query)
+        );
+      }
+      return list;
+    }
+
+    function updateBulkBarUI() {
+      const bar = document.getElementById('tx-bulk-bar');
+      const btn = document.getElementById('tx-bulk-toggle-btn');
+      const lbl = document.getElementById('tx-bulk-toggle-label');
+      const countEl = document.getElementById('tx-bulk-count');
+      const catSel = document.getElementById('tx-bulk-category');
+      if (!bar) return;
+
+      bar.classList.toggle('hidden', !bulkSelectMode);
+      if (lbl) lbl.textContent = bulkSelectMode ? 'Done' : 'Select';
+      if (btn) {
+        btn.classList.toggle('bg-ios-blue/15', bulkSelectMode);
+        btn.classList.toggle('text-ios-blue', bulkSelectMode);
+      }
+      if (countEl) countEl.textContent = `${selectedTxIds.size} selected`;
+      if (catSel && !catSel.options.length) {
+        catSel.innerHTML = appState.categories.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
+      }
+    }
+
+    function toggleBulkSelectMode() {
+      bulkSelectMode = !bulkSelectMode;
+      selectedTxIds.clear();
+      const catSel = document.getElementById('tx-bulk-category');
+      if (catSel) {
+        catSel.innerHTML = appState.categories.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
+      }
+      updateBulkBarUI();
+      renderTransactions();
+    }
+
+    function toggleSelectTx(id) {
+      if (selectedTxIds.has(id)) selectedTxIds.delete(id);
+      else selectedTxIds.add(id);
+      updateBulkBarUI();
+      renderTransactions();
+    }
+
+    function selectAllVisibleTx() {
+      getFilteredMonthTransactions().forEach(t => selectedTxIds.add(t.id));
+      updateBulkBarUI();
+      renderTransactions();
+    }
+
+    function clearBulkSelection() {
+      selectedTxIds.clear();
+      updateBulkBarUI();
+      renderTransactions();
+    }
+
+    function bulkApplyCategory() {
+      if (!selectedTxIds.size) {
+        showToast('Select at least 1 transaction');
+        return;
+      }
+      const targetCat = document.getElementById('tx-bulk-category').value;
+      let updated = 0;
+      let learnedCount = 0;
+      appState.transactions.forEach(tx => {
+        if (selectedTxIds.has(tx.id) && tx.type === 'expense') {
+          tx.category = targetCat;
+          updated++;
+          if (learnMerchantRule(tx.merchant, targetCat, 'expense')) learnedCount++;
+        }
+      });
+      saveState();
+      selectedTxIds.clear();
+      bulkSelectMode = false;
+      updateBulkBarUI();
+      renderAll();
+      showToast(`Moved ${updated} expense${updated === 1 ? '' : 's'} to ${targetCat}${learnedCount ? ` • Learned ${learnedCount} rule${learnedCount === 1 ? '' : 's'}` : ''}`);
+    }
+
+    function confirmBulkDelete() {
+      if (!selectedTxIds.size) {
+        showToast('Select at least 1 transaction');
+        return;
+      }
+      const n = selectedTxIds.size;
+      openConfirm(`Delete ${n} Transaction${n === 1 ? '' : 's'}?`, 'This will permanently delete the selected transactions and reverse their linked account balance changes.', () => {
+        appState.transactions.forEach(tx => {
+          if (selectedTxIds.has(tx.id)) applyTransactionToAccounts(tx, -1);
+        });
+        appState.transactions = appState.transactions.filter(tx => !selectedTxIds.has(tx.id));
+        selectedTxIds.clear();
+        bulkSelectMode = false;
+        saveState();
+        updateBulkBarUI();
+        renderAll();
+        showToast(`Deleted ${n} transaction${n === 1 ? '' : 's'}`);
+      });
+    }
+
+    // =========================================================================
+    // SMART BANK CSV IMPORTER (CANADIAN BANK PRESETS + MERCHANT CLEANING)
+    // =========================================================================
+    const CSV_BANK_PRESETS = {
+      auto: {
+        name: 'Auto-Detect',
+        hint: 'Automatically detects headers, preamble lines, and debit/credit columns.',
+        headerless: false,
+        flipSigns: false
+      },
+      td: {
+        name: 'TD Bank',
+        hint: 'TD EasyWeb CSVs are usually headerless: Date, Description, Outflow (Debit), Inflow (Credit), Balance.',
+        headerless: true,
+        flipSigns: false,
+        fixedCols: { date: 0, desc: 1, desc2: -1, amount: 2, credit: 3 }
+      },
+      manulife: {
+        name: 'Manulife Bank',
+        hint: 'Supports Manulife Advantage & Chequing exports (Date, Description, Debit/Credit or Amount).',
+        headerless: false,
+        flipSigns: false,
+        dateKeys: ['date', 'posted', 'transaction date'],
+        descKeys: ['description', 'details', 'merchant', 'payee', 'memo'],
+        amtKeys: ['debit', 'withdrawal', 'amount', 'outflow'],
+        creditKeys: ['credit', 'deposit', 'inflow']
+      },
+      rogers: {
+        name: 'Rogers Bank',
+        hint: 'Rogers Mastercard CSVs list purchases as positive amounts — signs are automatically flipped.',
+        headerless: false,
+        flipSigns: true,
+        dateKeys: ['date', 'transaction date', 'posted date'],
+        descKeys: ['merchant name', 'merchant', 'description', 'activity'],
+        amtKeys: ['amount', 'transaction amount'],
+        creditKeys: []
+      },
+      rbc: {
+        name: 'RBC',
+        hint: 'Combines RBC Description 1 + Description 2 and maps the CAD$ column automatically.',
+        headerless: false,
+        flipSigns: false,
+        dateKeys: ['transaction date', 'date'],
+        descKeys: ['description 1', 'description'],
+        desc2Keys: ['description 2'],
+        amtKeys: ['cad$', 'amount', 'cad'],
+        creditKeys: []
+      },
+      bmo: {
+        name: 'BMO',
+        hint: 'Automatically skips BMO metadata preamble rows and parses YYYYMMDD or MM/DD/YYYY dates.',
+        headerless: false,
+        flipSigns: false,
+        dateKeys: ['transaction date', 'date posted', 'posting date', 'date'],
+        descKeys: ['description', 'merchant'],
+        amtKeys: ['transaction amount', 'amount'],
+        creditKeys: []
+      },
+      scotia: {
+        name: 'Scotiabank',
+        hint: 'Supports both Scotiabank headerless 3-column (Date, Amount, Description) and headered CSVs.',
+        headerless: false,
+        flipSigns: false,
+        dateKeys: ['date', 'transaction date'],
+        descKeys: ['description', 'merchant', 'payee'],
+        desc2Keys: ['sub-description', 'sub description'],
+        amtKeys: ['amount', 'debit'],
+        creditKeys: ['credit']
+      },
+      amex: {
+        name: 'AMEX Canada',
+        hint: 'AMEX statements list charges as positive amounts — signs are automatically flipped.',
+        headerless: false,
+        flipSigns: true,
+        dateKeys: ['date', 'transaction date'],
+        descKeys: ['description', 'merchant'],
+        amtKeys: ['amount'],
+        creditKeys: []
+      },
+      cibc: {
+        name: 'CIBC',
+        hint: 'CIBC CSVs are usually headerless: Date, Description, Debit, Credit.',
+        headerless: true,
+        flipSigns: false,
+        fixedCols: { date: 0, desc: 1, desc2: -1, amount: 2, credit: 3 }
+      },
+      tangerine: {
+        name: 'Tangerine',
+        hint: 'Maps Tangerine Date, Name (+ Memo), and Amount columns automatically.',
+        headerless: false,
+        flipSigns: false,
+        dateKeys: ['date', 'transaction date'],
+        descKeys: ['name', 'description'],
+        desc2Keys: ['memo'],
+        amtKeys: ['amount'],
+        creditKeys: []
+      }
+    };
+
+    const KNOWN_BRAND_CLEANERS = [
+      [/uber\s*\*?\s*eats/i, 'Uber Eats'],
+      [/uber\s*\*?\s*trip|\buber\b/i, 'Uber'],
+      [/tim\s*hortons/i, 'Tim Hortons'],
+      [/mc\s*donald'?s?/i, "McDonald's"],
+      [/starbucks/i, 'Starbucks'],
+      [/shoppers\s*drug\s*mart/i, 'Shoppers Drug Mart'],
+      [/amzn\s*mktp|amazon\.ca|amazon\.com|\bamazon\b/i, 'Amazon'],
+      [/farm\s*boy/i, 'Farm Boy'],
+      [/no\s*frills/i, 'No Frills'],
+      [/loblaws/i, 'Loblaws'],
+      [/freshco/i, 'FreshCo'],
+      [/costco\s*wholesale|\bcostco\b/i, 'Costco'],
+      [/wal-?mart/i, 'Walmart'],
+      [/metro\s*(ontario|\d|#|$)/i, 'Metro'],
+      [/sobeys/i, 'Sobeys'],
+      [/longo'?s/i, "Longo's"],
+      [/t\s*&\s*t\s*supermarket/i, 'T&T Supermarket'],
+      [/netflix/i, 'Netflix'],
+      [/spotify/i, 'Spotify'],
+      [/apple\.com\/bill|apple\s*com/i, 'Apple'],
+      [/goodlife\s*fitness/i, 'GoodLife Fitness'],
+      [/presto\s*(fare|autoload|e-?purse|\b)/i, 'Presto'],
+      [/lcbo/i, 'LCBO'],
+      [/doordash/i, 'DoorDash'],
+      [/skip\s*the\s*dishes/i, 'SkipTheDishes'],
+      [/rogers\s*(wireless|comm|cable|bank|\b)/i, 'Rogers'],
+      [/bell\s*(canada|mobility|\b)/i, 'Bell'],
+      [/telus/i, 'Telus'],
+      [/fido/i, 'Fido'],
+      [/cineplex/i, 'Cineplex'],
+      [/uniqlo/i, 'Uniqlo'],
+      [/aritzia/i, 'Aritzia'],
+      [/lululemon/i, 'Lululemon'],
+      [/canadian\s*tire/i, 'Canadian Tire'],
+      [/home\s*depot/i, 'Home Depot'],
+      [/petro-?canada/i, 'Petro-Canada'],
+      [/esso\s*(circle\s*k|\b)/i, 'Esso'],
+      [/shell\s*(canada|\d|#|$)/i, 'Shell'],
+      [/wealthsimple/i, 'Wealthsimple']
+    ];
+
+    function cleanMerchantName(raw) {
+      let s = String(raw || '').trim();
+      if (!s) return '';
+
+      // Check known Canadian brands first
+      for (const [regex, cleanName] of KNOWN_BRAND_CLEANERS) {
+        if (regex.test(s)) return cleanName;
+      }
+
+      // Strip common bank & POS prefixes
+      s = s
+        .replace(/^(POS\s+PURCHASE|DEBIT\s+CARD\s+PURCHASE|VISA\s+DEBIT|INTERAC\s+PURCHASE|PRE-?AUTHORIZED\s+DEBIT|ONLINE\s+BANKING\s+PAYMENT)\s*[-:]*\s*/i, '')
+        .replace(/^(SQ\s*\*|TST\s*\*|PAYPAL\s*\*|SP\s*\*|LS\s*\*|CKO\s*\*)/i, '')
+        .replace(/\.(com|ca|net|org|io)\b/gi, '')
+        .replace(/[*#]\s*[a-z0-9-]{2,}/gi, ' ')
+        .replace(/\b\d{3,}\b/g, ' ')
+        .replace(/\b(TORONTO|NORTH YORK|MISSISSAUGA|WATERLOO|KITCHENER|OTTAWA|MONTREAL|VANCOUVER|CALGARY|MARKHAM|SCARBOROUGH|ETOBICOKE|BRAMPTON)\s*(ON|QC|BC|AB|CA)?\b/gi, ' ')
+        .replace(/\b(ON|QC|BC|AB|MB|SK|NS|NB)\s*(CA|CAN)?\s*$/i, ' ')
+        .replace(/\s*[-–\/]+\s*$/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!s) return String(raw || '').trim();
+      // Convert ALL CAPS or all lowercase to Title Case
+      if (s === s.toUpperCase() || s === s.toLowerCase()) {
+        s = s.toLowerCase().replace(/(^|\s|[-'\/])([a-z])/g, (m, sep, ch) => sep + ch.toUpperCase());
+      }
+      return s;
+    }
+
+    function onBankPresetChange() {
+      const key = document.getElementById('csv-bank-preset').value;
+      const preset = CSV_BANK_PRESETS[key] || CSV_BANK_PRESETS.auto;
+      const hintEl = document.getElementById('csv-preset-hint');
+      if (hintEl) hintEl.textContent = preset.hint;
+    }
+
     function openCsvImportModal() {
       resetCsvModal();
       const sel = document.getElementById('csv-account-select');
@@ -2622,13 +3173,17 @@
     }
 
     function resetCsvModal() {
+      csvRawLines = [];
       csvParsedHeaders = [];
       csvParsedRows = [];
       csvPreviewItems = [];
       document.getElementById('csv-raw-text').value = '';
       document.getElementById('csv-flip-signs').checked = false;
+      document.getElementById('csv-headerless').checked = false;
+      document.getElementById('csv-clean-merchants').checked = true;
       document.getElementById('csv-step-input').classList.remove('hidden');
       document.getElementById('csv-step-preview').classList.add('hidden');
+      onBankPresetChange();
     }
 
     function handleCsvFileUpload(event) {
@@ -2670,12 +3225,21 @@
     function parseFlexibleDate(raw) {
       if (!raw) return null;
       const s = String(raw).trim().replace(/['"]/g, '');
+      // YYYYMMDD (BMO format)
+      const compact = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+      if (compact) return `${compact[1]}-${compact[2]}-${compact[3]}`;
+      // YYYY-MM-DD or YYYY/MM/DD
       const iso = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
       if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+      // MM/DD/YYYY or DD/MM/YYYY
       const mdy = s.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{2,4})/);
       if (mdy) {
         const yr = mdy[3].length === 2 ? '20' + mdy[3] : mdy[3];
-        return `${yr}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+        let a = parseInt(mdy[1], 10);
+        let b = parseInt(mdy[2], 10);
+        // If first number > 12, it must be DD/MM/YYYY
+        if (a > 12 && b <= 12) return `${yr}-${String(b).padStart(2, '0')}-${String(a).padStart(2, '0')}`;
+        return `${yr}-${String(a).padStart(2, '0')}-${String(b).padStart(2, '0')}`;
       }
       const d = new Date(s);
       if (!isNaN(d.getTime())) {
@@ -2700,60 +3264,174 @@
       return 'Other';
     }
 
+    function looksLikeHeaderRow(cells) {
+      if (!cells || !cells.length) return false;
+      const joined = cells.join(' ').toLowerCase();
+      const hasHeaderWords = /(date|description|merchant|amount|debit|credit|cad\$|balance|payee|name|activity)/.test(joined);
+      const firstIsDate = !!parseFlexibleDate(cells[0]);
+      return hasHeaderWords && !firstIsDate;
+    }
+
+    function findCsvStartIndex(parsedLines) {
+      // Skip BMO / RBC / Manulife metadata preamble rows (lines with 1-2 cells before real table)
+      for (let i = 0; i < Math.min(parsedLines.length, 10); i++) {
+        const row = parsedLines[i];
+        if (row.length >= 3) {
+          if (looksLikeHeaderRow(row)) return i;
+          if (row.some(c => !!parseFlexibleDate(c))) return i;
+        }
+      }
+      return 0;
+    }
+
     function parseCsvInput() {
       const raw = (document.getElementById('csv-raw-text').value || '').trim();
       if (!raw) {
         showToast('Please upload a CSV file or paste CSV text');
         return;
       }
-      const lines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
-      if (lines.length < 2) {
-        showToast('CSV needs at least a header row and 1 transaction');
+      const allLines = raw.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (!allLines.length) {
+        showToast('CSV appears empty');
         return;
       }
-      csvParsedHeaders = parseCsvLine(lines[0]);
-      csvParsedRows = lines.slice(1).map(parseCsvLine).filter(r => r.some(c => c !== ''));
 
-      const opts = csvParsedHeaders.map((h, i) => `<option value="${i}">${escapeHTML(h || 'Col ' + (i + 1))}</option>`).join('');
-      const dateSel = document.getElementById('csv-map-date');
-      const descSel = document.getElementById('csv-map-desc');
-      const amtSel = document.getElementById('csv-map-amount');
-      const credSel = document.getElementById('csv-map-credit');
+      const parsedAll = allLines.map(parseCsvLine).filter(r => r.some(c => c !== ''));
+      const startIdx = findCsvStartIndex(parsedAll);
+      csvRawLines = parsedAll.slice(startIdx);
+      if (!csvRawLines.length) {
+        showToast('Could not detect any transaction rows');
+        return;
+      }
 
-      dateSel.innerHTML = opts;
-      descSel.innerHTML = opts;
-      amtSel.innerHTML = opts;
-      credSel.innerHTML = `<option value="-1">None</option>` + opts;
+      const presetKey = document.getElementById('csv-bank-preset').value;
+      const preset = CSV_BANK_PRESETS[presetKey] || CSV_BANK_PRESETS.auto;
+      const firstRowIsHeader = looksLikeHeaderRow(csvRawLines[0]);
 
-      const lowerHeaders = csvParsedHeaders.map(h => h.toLowerCase());
-      const findIdx = (keys, fallback) => {
-        const idx = lowerHeaders.findIndex(h => keys.some(k => h.includes(k)));
-        return idx >= 0 ? idx : Math.min(fallback, csvParsedHeaders.length - 1);
-      };
+      // Determine headerless state smartly
+      let isHeaderless = preset.headerless;
+      if (firstRowIsHeader) isHeaderless = false;
+      else if (presetKey === 'auto' || presetKey === 'scotia') isHeaderless = true;
 
-      dateSel.value = String(findIdx(['date', 'posted', 'time'], 0));
-      descSel.value = String(findIdx(['desc', 'merchant', 'name', 'payee', 'memo', 'details'], 1));
-      amtSel.value = String(findIdx(['amount', 'debit', 'withdrawal', 'outflow', 'charge'], 2));
-      const creditIdx = lowerHeaders.findIndex(h => ['credit', 'deposit', 'inflow'].some(k => h.includes(k)));
-      credSel.value = creditIdx >= 0 ? String(creditIdx) : '-1';
+      document.getElementById('csv-headerless').checked = isHeaderless;
+      document.getElementById('csv-flip-signs').checked = !!preset.flipSigns;
+      document.getElementById('csv-active-preset-badge').textContent = `Preset: ${preset.name}`;
 
+      applyCsvHeadersAndMapping(isHeaderless, presetKey);
       document.getElementById('csv-step-input').classList.add('hidden');
       document.getElementById('csv-step-preview').classList.remove('hidden');
       rebuildCsvPreview();
     }
 
+    function reparseHeaderlessToggle() {
+      const isHeaderless = document.getElementById('csv-headerless').checked;
+      const presetKey = document.getElementById('csv-bank-preset').value;
+      applyCsvHeadersAndMapping(isHeaderless, presetKey);
+      rebuildCsvPreview();
+    }
+
+    function applyCsvHeadersAndMapping(isHeaderless, presetKey) {
+      const preset = CSV_BANK_PRESETS[presetKey] || CSV_BANK_PRESETS.auto;
+      if (isHeaderless) {
+        const colCount = Math.max(...csvRawLines.slice(0, 10).map(r => r.length));
+        csvParsedHeaders = Array.from({ length: colCount }, (_, i) => `Column ${i + 1}`);
+        csvParsedRows = csvRawLines;
+      } else {
+        csvParsedHeaders = csvRawLines[0];
+        csvParsedRows = csvRawLines.slice(1);
+      }
+
+      const opts = csvParsedHeaders.map((h, i) => `<option value="${i}">${escapeHTML(h || 'Col ' + (i + 1))}</option>`).join('');
+      const dateSel = document.getElementById('csv-map-date');
+      const descSel = document.getElementById('csv-map-desc');
+      const desc2Sel = document.getElementById('csv-map-desc2');
+      const amtSel = document.getElementById('csv-map-amount');
+      const credSel = document.getElementById('csv-map-credit');
+
+      dateSel.innerHTML = opts;
+      descSel.innerHTML = opts;
+      desc2Sel.innerHTML = `<option value="-1">None</option>` + opts;
+      amtSel.innerHTML = opts;
+      credSel.innerHTML = `<option value="-1">None</option>` + opts;
+
+      const maxCol = Math.max(0, csvParsedHeaders.length - 1);
+      const clamp = (n) => String(Math.min(Math.max(0, n), maxCol));
+
+      if (isHeaderless) {
+        if (preset.fixedCols) {
+          dateSel.value = clamp(preset.fixedCols.date);
+          descSel.value = clamp(preset.fixedCols.desc);
+          desc2Sel.value = preset.fixedCols.desc2 >= 0 && preset.fixedCols.desc2 <= maxCol ? String(preset.fixedCols.desc2) : '-1';
+          amtSel.value = clamp(preset.fixedCols.amount);
+          credSel.value = preset.fixedCols.credit >= 0 && preset.fixedCols.credit <= maxCol ? String(preset.fixedCols.credit) : '-1';
+        } else if (presetKey === 'scotia' && csvParsedHeaders.length === 3) {
+          // Scotiabank 3-column headerless: Date, Amount, Description
+          dateSel.value = '0';
+          amtSel.value = '1';
+          descSel.value = '2';
+          desc2Sel.value = '-1';
+          credSel.value = '-1';
+        } else {
+          // Generic headerless heuristic
+          dateSel.value = '0';
+          descSel.value = clamp(1);
+          amtSel.value = clamp(2);
+          credSel.value = csvParsedHeaders.length >= 4 ? '3' : '-1';
+          desc2Sel.value = '-1';
+        }
+        return;
+      }
+
+      const lowerHeaders = csvParsedHeaders.map(h => h.toLowerCase().trim());
+      const findExactOrPartial = (keys, fallback) => {
+        if (!keys || !keys.length) return -1;
+        for (const k of keys) {
+          const exact = lowerHeaders.findIndex(h => h === k);
+          if (exact >= 0) return exact;
+        }
+        for (const k of keys) {
+          const partial = lowerHeaders.findIndex(h => h.includes(k));
+          if (partial >= 0) return partial;
+        }
+        return fallback !== undefined ? Math.min(fallback, maxCol) : -1;
+      };
+
+      const dIdx = findExactOrPartial(preset.dateKeys || ['transaction date', 'date', 'posted', 'time'], 0);
+      const mIdx = findExactOrPartial(preset.descKeys || ['description 1', 'merchant name', 'description', 'merchant', 'name', 'payee', 'memo', 'details'], 1);
+      const m2Idx = findExactOrPartial(preset.desc2Keys || ['description 2', 'sub-description'], -1);
+      const aIdx = findExactOrPartial(preset.amtKeys || ['cad$', 'transaction amount', 'amount', 'debit', 'withdrawal', 'outflow', 'charge'], 2);
+      const cIdx = preset.creditKeys && preset.creditKeys.length === 0
+        ? -1
+        : findExactOrPartial(preset.creditKeys || ['credit', 'deposit', 'inflow'], -1);
+
+      dateSel.value = clamp(dIdx);
+      descSel.value = clamp(mIdx);
+      desc2Sel.value = (m2Idx >= 0 && m2Idx !== mIdx) ? String(m2Idx) : '-1';
+      amtSel.value = clamp(aIdx);
+      credSel.value = (cIdx >= 0 && cIdx !== aIdx) ? String(cIdx) : '-1';
+
+      // Auto-flip for BMO Credit Card (Item #, Card #, Transaction Date...)
+      if (presetKey === 'bmo' && lowerHeaders.some(h => h.includes('item #') || h.includes('card #'))) {
+        document.getElementById('csv-flip-signs').checked = true;
+      }
+    }
+
     function rebuildCsvPreview() {
       const dateIdx = parseInt(document.getElementById('csv-map-date').value, 10);
       const descIdx = parseInt(document.getElementById('csv-map-desc').value, 10);
+      const desc2Idx = parseInt(document.getElementById('csv-map-desc2').value, 10);
       const amtIdx = parseInt(document.getElementById('csv-map-amount').value, 10);
       const credIdx = parseInt(document.getElementById('csv-map-credit').value, 10);
       const flip = document.getElementById('csv-flip-signs').checked;
+      const shouldClean = document.getElementById('csv-clean-merchants').checked;
 
       csvPreviewItems = [];
       csvParsedRows.forEach((row, i) => {
         const date = parseFlexibleDate(row[dateIdx]);
-        const merchant = (row[descIdx] || '').trim();
-        if (!date || !merchant) return;
+        const d1 = (row[descIdx] || '').trim();
+        const d2 = desc2Idx >= 0 ? (row[desc2Idx] || '').trim() : '';
+        const rawMerchant = [d1, d2].filter(Boolean).join(' ').trim();
+        if (!date || !rawMerchant) return;
 
         let type = 'expense';
         let amount = 0;
@@ -2778,21 +3456,29 @@
           amount = Math.abs(val);
         }
 
+        const cleaned = shouldClean ? cleanMerchantName(rawMerchant) : rawMerchant;
         const isDuplicate = appState.transactions.some(t =>
           t.date === date &&
           Math.abs(Number(t.amount) - amount) < 0.01 &&
-          (t.merchant || '').toLowerCase() === merchant.toLowerCase()
+          (
+            (t.merchant || '').toLowerCase() === cleaned.toLowerCase() ||
+            (t.merchant || '').toLowerCase() === rawMerchant.toLowerCase() ||
+            (t.rawMerchant || '').toLowerCase() === rawMerchant.toLowerCase()
+          )
         );
+
+        const autoCat = autoCategorizeMerchant(`${cleaned} ${rawMerchant}`, type);
 
         csvPreviewItems.push({
           idx: i,
           selected: !isDuplicate,
           isDuplicate,
           date,
-          merchant,
+          merchant: cleaned,
+          rawMerchant,
           type,
           amount,
-          category: autoCategorizeMerchant(merchant, type)
+          category: autoCat
         });
       });
 
@@ -2807,7 +3493,7 @@
         `${selectedCount} of ${csvPreviewItems.length} selected${dupCount ? ` (${dupCount} dupes skipped)` : ''}`;
 
       if (!csvPreviewItems.length) {
-        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No valid rows detected. Check your column mapping above.</div>`;
+        listEl.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">No valid rows detected. Check your bank preset or column mapping above.</div>`;
         return;
       }
 
@@ -2815,6 +3501,7 @@
       listEl.innerHTML = csvPreviewItems.map((item, i) => {
         const cats = item.type === 'expense' ? expCats : INCOME_CATEGORIES;
         const catOpts = cats.map(c => `<option value="${escapeHTML(c)}" ${c === item.category ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+        const wasCleaned = item.merchant !== item.rawMerchant;
         return `
           <div class="p-2.5 rounded-xl border ${item.isDuplicate ? 'bg-amber-50/60 dark:bg-amber-900/10 border-amber-300/60 dark:border-amber-700/40' : 'bg-slate-50 dark:bg-ios-darkElevated/50 border-slate-200/60 dark:border-slate-700'} flex items-center gap-2.5">
             <input type="checkbox" ${item.selected ? 'checked' : ''} onchange="toggleCsvRow(${i}, this.checked)" class="w-4 h-4 rounded text-ios-blue shrink-0" />
@@ -2823,9 +3510,10 @@
                 <p class="text-xs font-semibold truncate">${escapeHTML(item.merchant)}</p>
                 <span class="text-xs font-bold shrink-0 ${item.type === 'expense' ? 'text-slate-900 dark:text-white' : 'text-ios-green'}">${item.type === 'expense' ? '-' : '+'}${formatMoney(item.amount)}</span>
               </div>
+              ${wasCleaned ? `<p class="text-[9px] text-slate-400 truncate font-mono">Raw: ${escapeHTML(item.rawMerchant)}</p>` : ''}
               <div class="flex items-center justify-between gap-2 mt-1">
                 <span class="text-[10px] text-slate-400">${item.date}${item.isDuplicate ? ' • Duplicate' : ''}</span>
-                <select onchange="updateCsvRowCategory(${i}, this.value)" class="text-[10px] font-semibold rounded-md bg-white dark:bg-ios-darkCard border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 max-w-[120px]">
+                <select onchange="updateCsvRowCategory(${i}, this.value)" class="text-[10px] font-semibold rounded-md bg-white dark:bg-ios-darkCard border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 max-w-[125px]">
                   ${catOpts}
                 </select>
               </div>
@@ -2841,8 +3529,49 @@
       document.getElementById('csv-preview-summary').textContent = `${selectedCount} of ${csvPreviewItems.length} selected`;
     }
 
+    function learnMerchantRule(merchantName, category, type = 'expense') {
+      if (type !== 'expense' || !category || category === 'Other') return null;
+      const cleaned = cleanMerchantName(merchantName).toLowerCase().trim();
+      if (!cleaned || cleaned.length < 3 || ['transaction', 'transfer', 'payment', 'purchase'].includes(cleaned)) {
+        return null;
+      }
+      const existingIdx = appState.csvRules.findIndex(r => (r.keyword || '').toLowerCase() === cleaned);
+      if (existingIdx !== -1) {
+        if (appState.csvRules[existingIdx].category === category) return null;
+        const [rule] = appState.csvRules.splice(existingIdx, 1);
+        rule.category = category;
+        rule.autoLearned = true;
+        appState.csvRules.unshift(rule);
+        return cleaned;
+      }
+      appState.csvRules.unshift({
+        id: 'r-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        keyword: cleaned,
+        category,
+        autoLearned: true
+      });
+      return cleaned;
+    }
+
     function updateCsvRowCategory(i, cat) {
-      if (csvPreviewItems[i]) csvPreviewItems[i].category = cat;
+      const target = csvPreviewItems[i];
+      if (!target) return;
+      target.category = cat;
+      target.userChangedCategory = true;
+
+      // Also update any other rows in this same CSV preview with the same merchant
+      const targetKey = cleanMerchantName(target.merchant).toLowerCase();
+      let alsoUpdated = 0;
+      if (targetKey && targetKey.length >= 3) {
+        csvPreviewItems.forEach((other, idx) => {
+          if (idx !== i && other.type === target.type && cleanMerchantName(other.merchant).toLowerCase() === targetKey) {
+            other.category = cat;
+            other.userChangedCategory = true;
+            alsoUpdated++;
+          }
+        });
+      }
+      if (alsoUpdated > 0) renderCsvPreviewList();
     }
 
     function commitCsvImport() {
@@ -2852,12 +3581,14 @@
         return;
       }
       const linkedAccId = (document.getElementById('csv-account-select') && document.getElementById('csv-account-select').value) || '';
+      let learnedCount = 0;
       toAdd.forEach((item, idx) => {
         const tx = {
           id: 'csv-' + Date.now() + '-' + idx,
           type: item.type,
           amount: item.amount,
           merchant: item.merchant,
+          rawMerchant: item.rawMerchant,
           category: item.category,
           date: item.date,
           note: 'CSV Import',
@@ -2865,18 +3596,22 @@
         };
         appState.transactions.push(tx);
         if (linkedAccId) applyTransactionToAccounts(tx, 1);
+        if (item.userChangedCategory && item.type === 'expense') {
+          if (learnMerchantRule(item.merchant, item.category, item.type)) learnedCount++;
+        }
       });
       const scanRes = runRecurringEngine();
       closeModal('csv-modal');
       renderAll();
       const parts = [`Imported ${toAdd.length} row${toAdd.length === 1 ? '' : 's'}`];
+      if (learnedCount) parts.push(`${learnedCount} rule${learnedCount === 1 ? '' : 's'} learned`);
       if (scanRes.newlyMatchedCount) parts.push(`${scanRes.newlyMatchedCount} bills auto-marked paid`);
       if (scanRes.detectedCount) parts.push(`${scanRes.detectedCount} recurring detected`);
       if (scanRes.newAlertsCount) parts.push(`${scanRes.newAlertsCount} price hike alert${scanRes.newAlertsCount === 1 ? '' : 's'}`);
       showToast(parts.join(' • '));
     }
 
-    // Auto-Categorization Rules CRUD
+    // Auto-Categorization Rules CRUD + Retroactive Engine
     function openRulesModal() {
       const sel = document.getElementById('rule-category');
       sel.innerHTML = appState.categories.map(c => `<option value="${escapeHTML(c.name)}">${escapeHTML(c.name)}</option>`).join('');
@@ -2893,17 +3628,55 @@
       }
       el.innerHTML = appState.csvRules.map(r => `
         <div class="py-2.5 flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <span class="font-semibold">"${escapeHTML(r.keyword)}"</span>
+          <div class="min-w-0 flex-1">
+            <span class="font-semibold">"${escapeHTML(r.keyword)}"</span>${r.autoLearned ? ' <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Auto</span>' : ''}
             <span class="text-slate-400 mx-1">→</span>
             <span class="px-2 py-0.5 rounded-full bg-ios-blue/10 text-ios-blue font-semibold">${escapeHTML(r.category)}</span>
           </div>
-          <button onclick="deleteRule('${r.id}')" class="p-1 text-slate-400 hover:text-ios-red">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="applyRulesToPastTransactions('${r.id}')" class="px-2 py-1 rounded-lg bg-ios-purple/10 text-ios-purple text-[10px] font-semibold active:scale-95 transition" title="Apply this rule to past transactions">Apply</button>
+            <button onclick="deleteRule('${r.id}')" class="p-1 text-slate-400 hover:text-ios-red" title="Delete Rule">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
       `).join('');
       lucide.createIcons();
+    }
+
+    function applyRulesToPastTransactions(singleRuleId = null) {
+      const onlyOtherEl = document.getElementById('rule-only-other');
+      const onlyOther = onlyOtherEl ? onlyOtherEl.checked : false;
+      const rulesToRun = singleRuleId
+        ? appState.csvRules.filter(r => r.id === singleRuleId)
+        : appState.csvRules;
+
+      if (!rulesToRun.length) return 0;
+
+      let updatedCount = 0;
+      appState.transactions.forEach(tx => {
+        if (tx.type !== 'expense') return;
+        if (onlyOther && tx.category !== 'Other') return;
+        const haystack = `${tx.merchant || ''} ${tx.rawMerchant || ''} ${tx.note || ''}`.toLowerCase();
+        for (const r of rulesToRun) {
+          if (r.keyword && haystack.includes(r.keyword.toLowerCase())) {
+            if (tx.category !== r.category) {
+              tx.category = r.category;
+              updatedCount++;
+            }
+            break;
+          }
+        }
+      });
+
+      if (updatedCount > 0) {
+        saveState();
+        renderAll();
+      }
+      showToast(updatedCount > 0
+        ? `Updated ${updatedCount} past transaction${updatedCount === 1 ? '' : 's'}!`
+        : 'No matching past transactions needed updating');
+      return updatedCount;
     }
 
     document.getElementById('rule-form').addEventListener('submit', (e) => {
@@ -2911,11 +3684,19 @@
       const kw = document.getElementById('rule-keyword').value.trim().toLowerCase();
       const cat = document.getElementById('rule-category').value;
       if (!kw) return;
-      appState.csvRules.unshift({ id: 'r-' + Date.now(), keyword: kw, category: cat });
+      const newRule = { id: 'r-' + Date.now(), keyword: kw, category: cat };
+      appState.csvRules.unshift(newRule);
       saveState();
       document.getElementById('rule-keyword').value = '';
       renderRulesList();
-      showToast('Rule added');
+
+      const applyNow = document.getElementById('rule-apply-on-add') && document.getElementById('rule-apply-on-add').checked;
+      if (applyNow) {
+        const count = applyRulesToPastTransactions(newRule.id);
+        if (!count) showToast('Rule added (no matching past expenses)');
+      } else {
+        showToast('Rule added');
+      }
     });
 
     function deleteRule(id) {
