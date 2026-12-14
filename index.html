@@ -476,6 +476,34 @@
       <!-- TAB 2: ACTIVITY + SMART CSV IMPORTER                            -->
       <!-- =============================================================== -->
       <section id="tab-transactions" class="hidden space-y-4">
+        <!-- Activity Timeframe Bar (Upgrade 9.1) -->
+        <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-3.5 lg:p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="setActivityTimeframe('1M')" data-act-tf="1M" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-ios-blue text-white shadow-sm">1M</button>
+              <button onclick="setActivityTimeframe('3M')" data-act-tf="3M" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">3M</button>
+              <button onclick="setActivityTimeframe('6M')" data-act-tf="6M" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">6M</button>
+              <button onclick="setActivityTimeframe('YTD')" data-act-tf="YTD" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">YTD</button>
+              <button onclick="setActivityTimeframe('1Y')" data-act-tf="1Y" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">1Y</button>
+              <button onclick="setActivityTimeframe('ALL')" data-act-tf="ALL" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">All</button>
+              <button onclick="setActivityTimeframe('CUSTOM')" data-act-tf="CUSTOM" class="act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300">Custom</button>
+            </div>
+            <span id="act-range-label" class="text-[11px] font-medium text-slate-400 shrink-0">This Month</span>
+          </div>
+
+          <!-- Custom Date Range Picker -->
+          <div id="act-custom-range-bar" class="hidden grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Start Date</label>
+              <input id="act-custom-start" type="date" onchange="txDateRangeOverride = null; renderTransactions()" class="w-full mt-1 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            </div>
+            <div>
+              <label class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">End Date</label>
+              <input id="act-custom-end" type="date" onchange="txDateRangeOverride = null; renderTransactions()" class="w-full mt-1 text-xs rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            </div>
+          </div>
+        </div>
+
         <div class="flex items-center gap-2">
           <button onclick="openCsvImportModal()" class="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-ios-blue text-white text-xs font-semibold shadow-sm active:scale-95 transition">
             <i data-lucide="file-up" class="w-4 h-4"></i> Import CSV
@@ -1820,6 +1848,7 @@
     let selectedDate = new Date();
     let selectedCalDay = new Date().getDate();
     let txTypeFilter = 'all';
+    let activityTimeframe = '1M';
     let txDateRangeOverride = null; // { startISO, endISO, label } when drilling down from Insights
     let txFormType = 'expense';
     let enteredPasscode = '';
@@ -2328,7 +2357,7 @@
         settings: 'Settings'
       };
       document.getElementById('header-title').textContent = titles[tab] || 'ClearLedger';
-      document.getElementById('month-selector-bar').classList.toggle('hidden', ['settings', 'wealth', 'insights'].includes(tab));
+      document.getElementById('month-selector-bar').classList.toggle('hidden', ['settings', 'wealth', 'insights', 'transactions'].includes(tab));
       document.getElementById('fab-add-tx').classList.toggle('hidden', !['dashboard', 'transactions'].includes(tab));
 
       ['dashboard', 'transactions', 'wealth', 'insights', 'plan', 'settings'].forEach(t => {
@@ -3013,6 +3042,82 @@
       setTxTypeFilter('all');
     }
 
+    function setActivityTimeframe(tf) {
+      activityTimeframe = tf;
+      txDateRangeOverride = null;
+      document.querySelectorAll('.act-tf-pill').forEach(btn => {
+        const active = btn.dataset.actTf === tf;
+        btn.className = active
+          ? 'act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-ios-blue text-white shadow-sm'
+          : 'act-tf-pill px-3 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 bg-slate-100 dark:bg-ios-darkElevated text-slate-600 dark:text-slate-300';
+      });
+      const customBar = document.getElementById('act-custom-range-bar');
+      if (customBar) {
+        customBar.classList.toggle('hidden', tf !== 'CUSTOM');
+        if (tf === 'CUSTOM') {
+          const sEl = document.getElementById('act-custom-start');
+          const eEl = document.getElementById('act-custom-end');
+          if (!eEl.value) eEl.value = getTodayISO();
+          if (!sEl.value) {
+            const d = new Date();
+            d.setMonth(d.getMonth() - 3);
+            sEl.value = toISODate(d);
+          }
+        }
+      }
+      renderTransactions();
+    }
+
+    function getActivityDateBounds() {
+      const today = new Date();
+      const endOfThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+      let start = new Date(today.getFullYear(), today.getMonth(), 1);
+      let end = new Date(endOfThisMonth.getTime());
+      let label = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+      if (activityTimeframe === '1M') {
+        start = new Date(today.getFullYear(), today.getMonth(), 1);
+        end = new Date(endOfThisMonth.getTime());
+        label = today.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+      } else if (activityTimeframe === '3M') {
+        start = new Date(today.getFullYear(), today.getMonth() - 2, 1);
+        end = new Date(endOfThisMonth.getTime());
+        label = 'Last 3 Months';
+      } else if (activityTimeframe === '6M') {
+        start = new Date(today.getFullYear(), today.getMonth() - 5, 1);
+        end = new Date(endOfThisMonth.getTime());
+        label = 'Last 6 Months';
+      } else if (activityTimeframe === 'YTD') {
+        start = new Date(today.getFullYear(), 0, 1);
+        end = new Date(endOfThisMonth.getTime());
+        label = `Year to Date (${today.getFullYear()})`;
+      } else if (activityTimeframe === '1Y') {
+        start = new Date(today.getFullYear(), today.getMonth() - 11, 1);
+        end = new Date(endOfThisMonth.getTime());
+        label = 'Last 12 Months';
+      } else if (activityTimeframe === 'ALL') {
+        const dated = appState.transactions.filter(t => t.date).map(t => t.date).sort();
+        if (dated.length) {
+          start = new Date(dated[0] + 'T12:00:00');
+          end = new Date(dated[dated.length - 1] + 'T12:00:00');
+          if (end < today) end = new Date(endOfThisMonth.getTime());
+        } else {
+          start = new Date(today.getFullYear(), today.getMonth() - 5, 1);
+          end = new Date(endOfThisMonth.getTime());
+        }
+        label = 'All Time';
+      } else if (activityTimeframe === 'CUSTOM') {
+        const sVal = document.getElementById('act-custom-start')?.value;
+        const eVal = document.getElementById('act-custom-end')?.value;
+        start = sVal ? new Date(sVal + 'T12:00:00') : new Date(today.getFullYear(), today.getMonth() - 2, 1);
+        end = eVal ? new Date(eVal + 'T12:00:00') : new Date(today.getTime());
+        if (start > end) { const tmp = start; start = end; end = tmp; }
+        label = `${start.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' })} – ${end.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' })}`;
+      }
+
+      return { start, end, startISO: toISODate(start), endISO: toISODate(end), label };
+    }
+
     function setTxTypeFilter(type) {
       txTypeFilter = type;
       document.querySelectorAll('.tx-filter-pill').forEach(btn => {
@@ -3058,9 +3163,11 @@
         }
       }
 
-      let list = txDateRangeOverride
-        ? appState.transactions.filter(t => t.date && t.date >= txDateRangeOverride.startISO && t.date <= txDateRangeOverride.endISO)
-        : getMonthTransactions();
+      const actBounds = txDateRangeOverride || getActivityDateBounds();
+      const actLblEl = document.getElementById('act-range-label');
+      if (actLblEl) actLblEl.textContent = actBounds.label;
+
+      let list = appState.transactions.filter(t => t.date && t.date >= actBounds.startISO && t.date <= actBounds.endISO);
 
       if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
       if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
@@ -3295,9 +3402,11 @@
       const catFilter = document.getElementById('tx-category-filter').value;
       const accFilterEl = document.getElementById('tx-account-filter');
       const accFilter = accFilterEl ? accFilterEl.value : 'all';
-      let list = txDateRangeOverride
-        ? appState.transactions.filter(t => t.date && t.date >= txDateRangeOverride.startISO && t.date <= txDateRangeOverride.endISO)
-        : getMonthTransactions();
+      const actBounds = txDateRangeOverride || getActivityDateBounds();
+      const actLblEl = document.getElementById('act-range-label');
+      if (actLblEl) actLblEl.textContent = actBounds.label;
+
+      let list = appState.transactions.filter(t => t.date && t.date >= actBounds.startISO && t.date <= actBounds.endISO);
       if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
       if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
       if (accFilter !== 'all') list = list.filter(t => t.accountId === accFilter || t.toAccountId === accFilter);
