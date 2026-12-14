@@ -1674,6 +1674,34 @@
     </div>
   </div>
 
+  <!-- Quick Inline Category Picker Modal (Upgrade 9) -->
+  <div id="quick-cat-modal" onclick="if(event.target === this) closeModal('quick-cat-modal')" class="hidden fixed inset-0 z-50 bg-black/50 ios-glass flex items-end md:items-center justify-center">
+    <div class="w-full max-w-md bg-ios-card dark:bg-ios-darkCard rounded-t-3xl md:rounded-3xl p-5 animate-slide-up max-h-[82vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Quick Recategorize</p>
+          <h3 id="qcat-merchant" class="text-base font-bold truncate mt-0.5">Merchant</h3>
+          <p id="qcat-meta" class="text-xs text-slate-500 dark:text-slate-400 sensitive-amount">$0.00 • Date</p>
+        </div>
+        <button type="button" onclick="closeModal('quick-cat-modal')" class="p-1.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <label id="qcat-apply-others-wrap" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-ios-purple/10 border border-ios-purple/20 text-xs font-medium cursor-pointer">
+        <input id="qcat-apply-others" type="checkbox" checked class="w-4 h-4 rounded text-ios-purple shrink-0" />
+        <span id="qcat-apply-others-label" class="text-slate-700 dark:text-slate-200">Also update other matching transactions</span>
+      </label>
+
+      <div id="qcat-grid" class="grid grid-cols-2 gap-2"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
+        <span id="qcat-learn-hint" class="flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-500"></i> Auto-learns merchant rule</span>
+        <button type="button" onclick="openEditFromQuickCat()" class="text-ios-blue font-semibold hover:underline">Full Edit →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirmation Dialog -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 ios-glass flex items-center justify-center p-6">
     <div class="w-full max-w-xs bg-ios-card dark:bg-ios-darkCard rounded-3xl p-5 shadow-2xl text-center">
@@ -1807,9 +1835,10 @@
     let confirmCallback = null;
     let detectedRecurringCandidates = [];
 
-    // Bulk Selection runtime state
+    // Bulk Selection & Quick Category Picker runtime state
     let bulkSelectMode = false;
     let selectedTxIds = new Set();
+    let quickCatTxId = null;
 
     // CSV Importer runtime state
     let csvRawLines = [];
@@ -2752,20 +2781,31 @@
       const iconName = isTransfer ? 'arrow-left-right' : isExp ? 'shopping-bag' : 'banknote';
       const fromName = getAccountNameById(tx.accountId);
       const toName = getAccountNameById(tx.toAccountId);
-      let subline = '';
-      if (isTransfer) {
-        subline = (fromName && toName) ? `${escapeHTML(fromName)} → ${escapeHTML(toName)}` : 'Transfer';
-        if (tx.note) subline += ' • ' + escapeHTML(tx.note);
-      } else {
-        subline = escapeHTML(tx.category);
-        if (fromName) subline += ' • ' + escapeHTML(fromName);
-        if (tx.note) subline += ' • ' + escapeHTML(tx.note);
-      }
       const amtClass = isTransfer ? 'text-ios-blue' : isExp ? 'text-slate-900 dark:text-white' : 'text-ios-green';
       const prefix = isTransfer ? '' : isExp ? '-' : '+';
       const inSelect = allowSelect && bulkSelectMode;
       const isChecked = inSelect && selectedTxIds.has(tx.id);
       const clickAction = inSelect ? `toggleSelectTx('${tx.id}')` : `openTransactionModal('${tx.id}')`;
+
+      let sublineHTML = '';
+      if (isTransfer) {
+        let txt = (fromName && toName) ? `${escapeHTML(fromName)} → ${escapeHTML(toName)}` : 'Transfer';
+        if (tx.note) txt += ' • ' + escapeHTML(tx.note);
+        sublineHTML = `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${txt}</p>`;
+      } else {
+        const extraParts = [];
+        if (fromName) extraParts.push(escapeHTML(fromName));
+        if (tx.note) extraParts.push(escapeHTML(tx.note));
+        const extraText = extraParts.length
+          ? `<span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${extraParts.join(' • ')}</span>`
+          : '';
+
+        const pillTag = inSelect
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0" style="background-color: ${dotColor}18; color: ${dotColor}"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${dotColor}"></span>${escapeHTML(tx.category)}</span>`
+          : `<button type="button" onclick="event.stopPropagation(); openQuickCatPicker('${tx.id}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 hover:brightness-95 active:scale-95 transition" style="background-color: ${dotColor}18; color: ${dotColor}" title="Tap to change category"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="background-color: ${dotColor}"></span><span class="max-w-[115px] truncate">${escapeHTML(tx.category)}</span><i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-75"></i></button>`;
+
+        sublineHTML = `<div class="flex items-center gap-1.5 mt-0.5 min-w-0">${pillTag}${extraText}</div>`;
+      }
 
       return `
         <div onclick="${clickAction}" class="py-3 flex items-center justify-between gap-3 cursor-pointer active:opacity-70 transition ${isChecked ? 'bg-ios-blue/5 -mx-4 px-4' : ''}">
@@ -2776,7 +2816,7 @@
             </div>
             <div class="min-w-0">
               <p class="text-sm font-semibold truncate">${escapeHTML(tx.merchant)}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${subline}</p>
+              ${sublineHTML}
             </div>
           </div>
           <div class="text-right shrink-0">
@@ -2785,6 +2825,139 @@
           </div>
         </div>
       `;
+    }
+
+    // =========================================================================
+    // FAST INLINE CATEGORY PICKER (UPGRADE 9)
+    // =========================================================================
+    function openQuickCatPicker(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx || tx.type === 'transfer') return;
+      quickCatTxId = txId;
+
+      document.getElementById('qcat-merchant').textContent = tx.merchant || 'Transaction';
+      document.getElementById('qcat-meta').textContent = `${tx.type === 'expense' ? '-' : '+'}${formatMoney(tx.amount)} • ${tx.date}`;
+
+      // Check for other transactions with the same cleaned merchant name
+      const applyWrap = document.getElementById('qcat-apply-others-wrap');
+      const applyLbl = document.getElementById('qcat-apply-others-label');
+      const applyChk = document.getElementById('qcat-apply-others');
+      const learnHint = document.getElementById('qcat-learn-hint');
+
+      if (tx.type === 'expense') {
+        const cleanKey = cleanMerchantName(tx.merchant).toLowerCase().trim();
+        const matchingOthers = (cleanKey && cleanKey.length >= 3)
+          ? appState.transactions.filter(other =>
+              other.id !== tx.id &&
+              other.type === 'expense' &&
+              cleanMerchantName(other.merchant).toLowerCase().trim() === cleanKey
+            )
+          : [];
+
+        if (matchingOthers.length > 0) {
+          applyLbl.textContent = `Also recategorize ${matchingOthers.length} other "${tx.merchant}" expense${matchingOthers.length === 1 ? '' : 's'}`;
+          applyChk.checked = true;
+          applyWrap.classList.remove('hidden');
+        } else {
+          applyWrap.classList.add('hidden');
+        }
+        learnHint.classList.remove('hidden');
+      } else {
+        applyWrap.classList.add('hidden');
+        learnHint.classList.add('hidden');
+      }
+
+      // Build 2-column category chip grid
+      const grid = document.getElementById('qcat-grid');
+      if (tx.type === 'expense') {
+        grid.innerHTML = appState.categories.map(cat => {
+          const isCurrent = cat.name === tx.category;
+          const safeCat = escapeHTML(cat.name).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="selectQuickCategory('${safeCat}')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
+              isCurrent
+                ? 'border-ios-blue bg-ios-blue/10 ring-1 ring-ios-blue'
+                : 'border-slate-200/70 dark:border-slate-700/80 bg-slate-50 dark:bg-ios-darkElevated/60 hover:border-slate-300 dark:hover:border-slate-600'
+            }">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${cat.color}"></span>
+                <span class="text-xs font-semibold truncate">${escapeHTML(cat.name)}</span>
+              </div>
+              ${isCurrent ? '<i data-lucide="check" class="w-3.5 h-3.5 text-ios-blue shrink-0"></i>' : ''}
+            </button>
+          `;
+        }).join('');
+      } else {
+        grid.innerHTML = INCOME_CATEGORIES.map(catName => {
+          const isCurrent = catName === tx.category;
+          const safeCat = escapeHTML(catName).replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="selectQuickCategory('${safeCat}')" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border text-left transition active:scale-95 ${
+              isCurrent
+                ? 'border-ios-green bg-ios-green/10 ring-1 ring-ios-green'
+                : 'border-slate-200/70 dark:border-slate-700/80 bg-slate-50 dark:bg-ios-darkElevated/60 hover:border-slate-300 dark:hover:border-slate-600'
+            }">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 bg-ios-green"></span>
+                <span class="text-xs font-semibold truncate">${escapeHTML(catName)}</span>
+              </div>
+              ${isCurrent ? '<i data-lucide="check" class="w-3.5 h-3.5 text-ios-green shrink-0"></i>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('quick-cat-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function selectQuickCategory(newCategory) {
+      if (!quickCatTxId) return;
+      const tx = appState.transactions.find(t => t.id === quickCatTxId);
+      if (!tx) return;
+
+      const prevCategory = tx.category;
+      const applyOthersWrap = document.getElementById('qcat-apply-others-wrap');
+      const applyOthers = !applyOthersWrap.classList.contains('hidden') && document.getElementById('qcat-apply-others').checked;
+
+      tx.category = newCategory;
+      let alsoUpdated = 0;
+
+      if (tx.type === 'expense' && applyOthers) {
+        const cleanKey = cleanMerchantName(tx.merchant).toLowerCase().trim();
+        if (cleanKey && cleanKey.length >= 3) {
+          appState.transactions.forEach(other => {
+            if (other.id !== tx.id && other.type === 'expense' && cleanMerchantName(other.merchant).toLowerCase().trim() === cleanKey) {
+              if (other.category !== newCategory) {
+                other.category = newCategory;
+                alsoUpdated++;
+              }
+            }
+          });
+        }
+      }
+
+      let learnedKw = null;
+      if (tx.type === 'expense' && newCategory !== 'Other' && prevCategory !== newCategory) {
+        learnedKw = learnMerchantRule(tx.merchant, newCategory, 'expense');
+      }
+
+      saveState();
+      closeModal('quick-cat-modal');
+      quickCatTxId = null;
+      renderAll();
+
+      const msgParts = [`Category → ${newCategory}`];
+      if (alsoUpdated > 0) msgParts.push(`+${alsoUpdated} past updated`);
+      if (learnedKw) msgParts.push(`Learned "${learnedKw}"`);
+      showToast(msgParts.join(' • '));
+    }
+
+    function openEditFromQuickCat() {
+      const id = quickCatTxId;
+      closeModal('quick-cat-modal');
+      quickCatTxId = null;
+      if (id) openTransactionModal(id);
     }
 
     // =========================================================================
@@ -5769,6 +5942,13 @@
         showToast('Pull failed — check your token & Gist ID');
       }
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const qm = document.getElementById('quick-cat-modal');
+        if (qm && !qm.classList.contains('hidden')) closeModal('quick-cat-modal');
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', loadSyncConfig);
     window.addEventListener('DOMContentLoaded', initApp);
