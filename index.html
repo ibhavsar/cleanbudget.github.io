@@ -433,13 +433,13 @@
         <!-- Dashboard Alert Pills -->
         <div id="dash-alerts-bar" class="hidden flex flex-wrap gap-2"></div>
 
-        <!-- Lower Dashboard Grid: Budget & Donut Left, Recent Activity Right -->
+        <!-- Lower Dashboard Grid: Monthly Budget & Upcoming Bills Left, Recent Activity Right -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
           <div class="lg:col-span-5 space-y-4">
             <!-- Overall Monthly Budget Progress -->
-            <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+            <div onclick="switchTab('budgets')" class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 cursor-pointer hover:border-ios-blue/40 active:scale-[0.99] transition">
               <div class="flex items-center justify-between mb-2">
-                <span class="text-sm font-semibold">Monthly Budget</span>
+                <span class="text-sm font-semibold flex items-center gap-1">Monthly Budget <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400"></i></span>
                 <span id="dash-budget-text" class="text-xs font-medium text-slate-500 dark:text-slate-400 sensitive-amount">$0 / $0</span>
               </div>
               <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkElevated rounded-full overflow-hidden">
@@ -451,15 +451,13 @@
               </div>
             </div>
 
-            <!-- Spending Breakdown Donut Chart -->
+            <!-- Upcoming Unpaid Bills (Today's Pulse) -->
             <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
-              <h3 class="text-sm font-semibold mb-3">Spending by Category</h3>
-              <div id="dash-chart-container" class="relative h-56 flex items-center justify-center">
-                <canvas id="spending-donut-chart"></canvas>
-                <div id="dash-chart-empty" class="hidden text-center text-xs text-slate-400">
-                  No expenses recorded for this month.
-                </div>
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold">Upcoming Bills</h3>
+                <button onclick="switchTab('plan'); switchPlanSegment('calendar');" class="text-xs font-medium text-ios-blue hover:underline">Calendar</button>
               </div>
+              <div id="dash-upcoming-bills" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
             </div>
           </div>
 
@@ -509,6 +507,15 @@
         </div>
 
         <div id="tx-detected-pill" class="hidden"></div>
+
+        <!-- Active Drill-Down Filter Banner -->
+        <div id="tx-drilldown-banner" class="hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-ios-blue/10 border border-ios-blue/25 text-ios-blue text-xs font-semibold">
+          <div class="flex items-center gap-2 min-w-0">
+            <i data-lucide="filter" class="w-3.5 h-3.5 shrink-0"></i>
+            <span id="tx-drilldown-label" class="truncate">Filtered view</span>
+          </div>
+          <button type="button" onclick="clearActivityDrillDown()" class="px-2.5 py-1 rounded-lg bg-ios-blue text-white text-[11px] font-semibold active:scale-95 transition shrink-0">Clear</button>
+        </div>
 
         <!-- Search & Filters -->
         <div class="space-y-2.5">
@@ -1785,6 +1792,7 @@
     let selectedDate = new Date();
     let selectedCalDay = new Date().getDate();
     let txTypeFilter = 'all';
+    let txDateRangeOverride = null; // { startISO, endISO, label } when drilling down from Insights
     let txFormType = 'expense';
     let enteredPasscode = '';
     let isLocked = true;
@@ -2336,6 +2344,7 @@
     }
 
     function changeMonth(delta) {
+      txDateRangeOverride = null;
       selectedDate = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + delta, 1);
       selectedCalDay = 1;
       renderAll();
@@ -2694,9 +2703,34 @@
       bar.style.width = `${Math.min(100, pct)}%`;
       bar.className = `h-full rounded-full transition-all duration-500 ${pct >= 100 ? 'bg-ios-red' : pct >= 75 ? 'bg-ios-orange' : 'bg-ios-green'}`;
 
+      // Upcoming Unpaid Bills (Today's Pulse)
+      const billsDashEl = document.getElementById('dash-upcoming-bills');
+      if (billsDashEl) {
+        const unpaidList = appState.bills
+          .filter(b => !(Array.isArray(b.paidMonths) && b.paidMonths.includes(monthKey)))
+          .sort((a, b) => (Number(a.dueDay) || 1) - (Number(b.dueDay) || 1))
+          .slice(0, 4);
+        if (!unpaidList.length) {
+          billsDashEl.innerHTML = `<div class="py-4 text-center text-xs text-slate-400">${appState.bills.length ? 'All recurring bills paid for this month!' : 'No recurring bills tracked yet.'}</div>`;
+        } else {
+          billsDashEl.innerHTML = unpaidList.map(b => `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div onclick="switchTab('plan'); switchPlanSegment('calendar');" class="min-w-0 cursor-pointer">
+                <p class="text-xs font-semibold truncate">${escapeHTML(b.name)}</p>
+                <p class="text-[10px] text-slate-400">Due day ${b.dueDay}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-bold sensitive-amount">${formatMoney(b.amount)}</span>
+                <button onclick="toggleBillPaid('${b.id}')" class="px-2.5 py-1 rounded-full bg-ios-blue/10 text-ios-blue text-[10px] font-semibold active:scale-95 transition">Pay</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
       // Recent Activity
       const recentEl = document.getElementById('dash-recent-list');
-      const sorted = [...monthTx].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+      const sorted = [...monthTx].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7);
       if (!sorted.length) {
         recentEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">No transactions yet for ${getMonthLabel()}. Tap + to add one.</div>`;
       } else {
@@ -2765,6 +2799,47 @@
       if (allCats.includes(currentVal)) select.value = currentVal;
     }
 
+    function drillDownToActivity(opts = {}) {
+      const { category = 'all', merchant = '', type = 'expense', dateRange = null } = opts;
+      txDateRangeOverride = dateRange;
+      switchTab('transactions');
+
+      // Apply filters after tab switch & dropdown population
+      txTypeFilter = type;
+      document.querySelectorAll('.tx-filter-pill').forEach(btn => {
+        const active = btn.dataset.txFilter === type;
+        btn.className = active
+          ? 'tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ios-blue text-white shrink-0'
+          : 'tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 shrink-0';
+      });
+
+      const searchEl = document.getElementById('tx-search');
+      if (searchEl) searchEl.value = merchant || '';
+
+      const catEl = document.getElementById('tx-category-filter');
+      if (catEl) {
+        const hasOpt = Array.from(catEl.options).some(o => o.value === category);
+        catEl.value = hasOpt ? category : 'all';
+      }
+
+      const accEl = document.getElementById('tx-account-filter');
+      if (accEl) accEl.value = 'all';
+
+      renderTransactions();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function clearActivityDrillDown() {
+      txDateRangeOverride = null;
+      const searchEl = document.getElementById('tx-search');
+      if (searchEl) searchEl.value = '';
+      const catEl = document.getElementById('tx-category-filter');
+      if (catEl) catEl.value = 'all';
+      const accEl = document.getElementById('tx-account-filter');
+      if (accEl) accEl.value = 'all';
+      setTxTypeFilter('all');
+    }
+
     function setTxTypeFilter(type) {
       txTypeFilter = type;
       document.querySelectorAll('.tx-filter-pill').forEach(btn => {
@@ -2794,7 +2869,25 @@
       const catFilter = document.getElementById('tx-category-filter').value;
       const accFilterEl = document.getElementById('tx-account-filter');
       const accFilter = accFilterEl ? accFilterEl.value : 'all';
-      let list = getMonthTransactions();
+
+      // Show drill-down banner when a multi-month range or category/search drill-down is active
+      const ddBanner = document.getElementById('tx-drilldown-banner');
+      const ddLabel = document.getElementById('tx-drilldown-label');
+      if (ddBanner && ddLabel) {
+        if (txDateRangeOverride) {
+          const parts = [txDateRangeOverride.label];
+          if (catFilter !== 'all') parts.unshift(catFilter);
+          if (query) parts.unshift(`"${query}"`);
+          ddLabel.textContent = `Showing ${parts.join(' • ')}`;
+          ddBanner.classList.remove('hidden');
+        } else {
+          ddBanner.classList.add('hidden');
+        }
+      }
+
+      let list = txDateRangeOverride
+        ? appState.transactions.filter(t => t.date && t.date >= txDateRangeOverride.startISO && t.date <= txDateRangeOverride.endISO)
+        : getMonthTransactions();
 
       if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
       if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
@@ -3029,7 +3122,9 @@
       const catFilter = document.getElementById('tx-category-filter').value;
       const accFilterEl = document.getElementById('tx-account-filter');
       const accFilter = accFilterEl ? accFilterEl.value : 'all';
-      let list = getMonthTransactions();
+      let list = txDateRangeOverride
+        ? appState.transactions.filter(t => t.date && t.date >= txDateRangeOverride.startISO && t.date <= txDateRangeOverride.endISO)
+        : getMonthTransactions();
       if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
       if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
       if (accFilter !== 'all') list = list.filter(t => t.accountId === accFilter || t.toAccountId === accFilter);
@@ -3893,9 +3988,9 @@
             <div class="w-full h-2 bg-slate-100 dark:bg-ios-darkElevated rounded-full overflow-hidden">
               <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${Math.min(100, pct)}%"></div>
             </div>
-            <div class="flex justify-between mt-1.5 text-[11px] text-slate-400">
-              <span>${pct}% used</span>
-              <span class="sensitive-amount">${effectiveLimit - spent >= 0 ? formatMoney(effectiveLimit - spent) + ' left' : formatMoney(Math.abs(effectiveLimit - spent)) + ' over'}</span>
+            <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+              <span>${pct}% used • <span class="sensitive-amount">${effectiveLimit - spent >= 0 ? formatMoney(effectiveLimit - spent) + ' left' : formatMoney(Math.abs(effectiveLimit - spent)) + ' over'}</span></span>
+              <button type="button" onclick="event.stopPropagation(); drillDownToActivity({ category: '${escapeHTML(cat.name).replace(/'/g, "\\'")}', type: 'expense' })" class="text-ios-blue font-semibold hover:underline shrink-0">View →</button>
             </div>
           </div>
         `;
@@ -4832,44 +4927,6 @@
     // =========================================================================
     function renderCharts() {
       if (typeof Chart === 'undefined') return;
-      const isDark = appState.settings.darkMode;
-      const textColor = isDark ? '#A1A1AA' : '#64748B';
-
-      // Dashboard Monthly Donut Chart
-      const monthExpenses = getMonthTransactions().filter(t => t.type === 'expense');
-      const byCat = {};
-      monthExpenses.forEach(t => { byCat[t.category] = (byCat[t.category] || 0) + Number(t.amount); });
-      const labels = Object.keys(byCat);
-      const data = Object.values(byCat);
-      const colors = labels.map(name => {
-        const found = appState.categories.find(c => c.name === name);
-        return found ? found.color : '#8E8E93';
-      });
-
-      const donutCanvas = document.getElementById('spending-donut-chart');
-      const emptyEl = document.getElementById('dash-chart-empty');
-      if (donutChartInstance) { donutChartInstance.destroy(); donutChartInstance = null; }
-
-      if (!labels.length) {
-        donutCanvas.classList.add('hidden');
-        emptyEl.classList.remove('hidden');
-      } else {
-        donutCanvas.classList.remove('hidden');
-        emptyEl.classList.add('hidden');
-        donutChartInstance = new Chart(donutCanvas, {
-          type: 'doughnut',
-          data: { labels, datasets: [{ data, backgroundColor: colors, borderWidth: 0, hoverOffset: 6 }] },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '68%',
-            plugins: {
-              legend: { position: 'right', labels: { color: textColor, boxWidth: 10, font: { size: 11 } } }
-            }
-          }
-        });
-      }
-
       renderInsights();
     }
 
@@ -5228,8 +5285,10 @@
         catTableEl.innerHTML = rankedCats.map(c => {
           const share = totalExp > 0 ? (c.total / totalExp) * 100 : 0;
           const avgMo = c.total / bounds.monthsInWindow;
+          const safeCat = escapeHTML(c.name).replace(/'/g, "\\'");
+          const safeLbl = escapeHTML(bounds.label).replace(/'/g, "\\'");
           return `
-            <div class="py-2.5 px-1 space-y-1.5">
+            <div onclick="drillDownToActivity({ category: '${safeCat}', type: 'expense', dateRange: { startISO: '${bounds.startISO}', endISO: '${bounds.endISO}', label: '${safeLbl}' } })" class="py-2.5 px-1.5 -mx-1.5 rounded-xl space-y-1.5 cursor-pointer hover:bg-slate-50 dark:hover:bg-ios-darkElevated/50 active:opacity-75 transition" title="View ${escapeHTML(c.name)} transactions">
               <div class="grid grid-cols-12 items-center text-xs">
                 <div class="col-span-5 flex items-center gap-2 min-w-0">
                   <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${c.color}"></span>
@@ -5266,8 +5325,10 @@
         merchEl.innerHTML = topMerchants.map((m, idx) => {
           const pct = Math.max(4, Math.round((m.total / maxMerch) * 100));
           const avgVisit = m.total / m.count;
+          const safeMerch = escapeHTML(m.name).replace(/'/g, "\\'");
+          const safeLbl = escapeHTML(bounds.label).replace(/'/g, "\\'");
           return `
-            <div class="space-y-1">
+            <div onclick="drillDownToActivity({ merchant: '${safeMerch}', type: 'expense', dateRange: { startISO: '${bounds.startISO}', endISO: '${bounds.endISO}', label: '${safeLbl}' } })" class="space-y-1 p-1.5 -mx-1.5 rounded-xl cursor-pointer hover:bg-slate-50 dark:hover:bg-ios-darkElevated/50 active:opacity-75 transition" title="View ${escapeHTML(m.name)} transactions">
               <div class="flex items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-5 h-5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-[10px] font-bold text-slate-500 flex items-center justify-center shrink-0">${idx + 1}</span>
