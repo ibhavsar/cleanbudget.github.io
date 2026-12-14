@@ -207,6 +207,9 @@
           <button id="privacy-toggle-btn" onclick="togglePrivacyMode()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Toggle Privacy Mode">
             <i id="privacy-icon" data-lucide="eye" class="w-4 h-4"></i>
           </button>
+          <button id="header-settings-btn" onclick="switchTab('settings')" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Insights & Settings">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          </button>
           <button onclick="lockApp()" class="p-2 rounded-full bg-slate-200/70 dark:bg-ios-darkCard text-slate-700 dark:text-slate-300 active:scale-90 transition" title="Lock App">
             <i data-lucide="lock" class="w-4 h-4"></i>
           </button>
@@ -258,6 +261,26 @@
                 <p class="text-[11px] text-slate-400">Expenses</p>
                 <p id="dash-expenses" class="text-sm font-semibold truncate sensitive-amount">$0.00</p>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Net Worth Summary Card -->
+        <div onclick="switchTab('wealth')" class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 cursor-pointer active:scale-[0.99] transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Net Worth</span>
+              </div>
+              <div id="dash-net-worth" class="text-2xl font-bold tracking-tight mt-0.5 sensitive-amount">$0.00</div>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-ios-blue flex items-center justify-end gap-0.5">Wealth <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 sensitive-amount">
+                <span id="dash-nw-assets" class="text-ios-green font-semibold">$0</span> •
+                <span id="dash-nw-liab" class="text-ios-red font-semibold">-$0</span>
+              </p>
             </div>
           </div>
         </div>
@@ -371,7 +394,11 @@
             <button onclick="setTxTypeFilter('all')" data-tx-filter="all" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ios-blue text-white shrink-0">All</button>
             <button onclick="setTxTypeFilter('expense')" data-tx-filter="expense" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 shrink-0">Expenses</button>
             <button onclick="setTxTypeFilter('income')" data-tx-filter="income" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 shrink-0">Income</button>
-            <select id="tx-category-filter" onchange="renderTransactions()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 focus:outline-none">
+            <button onclick="setTxTypeFilter('transfer')" data-tx-filter="transfer" class="tx-filter-pill px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 shrink-0">Transfers</button>
+            <select id="tx-account-filter" onchange="renderTransactions()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 focus:outline-none shrink-0">
+              <option value="all">All Accounts</option>
+            </select>
+            <select id="tx-category-filter" onchange="renderTransactions()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-ios-darkCard text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-800 focus:outline-none shrink-0">
               <option value="all">All Categories</option>
             </select>
           </div>
@@ -381,6 +408,107 @@
       </section>
 
       <!-- =============================================================== -->
+      <!-- =============================================================== -->
+      <!-- TAB 2.5: WEALTH (NET WORTH, ACCOUNTS & REGISTERED ROOM)         -->
+      <!-- =============================================================== -->
+      <section id="tab-wealth" class="hidden space-y-4">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-200/80 dark:bg-ios-darkCard">
+          <button id="seg-nw-btn" onclick="switchWealthSegment('overview')" class="py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition">Net Worth &amp; Accounts</button>
+          <button id="seg-reg-btn" onclick="switchWealthSegment('registered')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition">TFSA / RRSP / FHSA</button>
+        </div>
+
+        <!-- SUBTAB A: NET WORTH & ACCOUNTS -->
+        <div id="subtab-wealth-overview" class="space-y-4">
+          <!-- Net Worth Hero Card -->
+          <div class="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 dark:from-ios-darkCard dark:via-[#1e1e28] dark:to-ios-darkCard text-white p-5 shadow-lg border border-indigo-500/20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-indigo-200 uppercase tracking-wider">Total Net Worth</span>
+              <button onclick="manualNetWorthSnapshot()" class="flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-indigo-100 active:scale-95 transition">
+                <i data-lucide="camera" class="w-3 h-3"></i> Snapshot
+              </button>
+            </div>
+            <div id="nw-hero-total" class="text-3xl font-bold tracking-tight mt-1 sensitive-amount">$0.00</div>
+            <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10">
+              <div>
+                <p class="text-[11px] text-slate-400">Total Assets</p>
+                <p id="nw-hero-assets" class="text-sm font-semibold text-emerald-400 sensitive-amount">$0.00</p>
+              </div>
+              <div>
+                <p class="text-[11px] text-slate-400">Total Liabilities</p>
+                <p id="nw-hero-liabilities" class="text-sm font-semibold text-rose-400 sensitive-amount">$0.00</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Net Worth History Line Chart -->
+          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-semibold">Net Worth Trend</h3>
+              <span id="nw-delta-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500">—</span>
+            </div>
+            <div class="relative h-44 flex items-center justify-center">
+              <canvas id="networth-line-chart"></canvas>
+              <div id="nw-chart-empty" class="hidden text-center text-xs text-slate-400">
+                Add accounts to start tracking your net worth trend.
+              </div>
+            </div>
+          </div>
+
+          <!-- Accounts Header -->
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Accounts</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="openTransferQuickModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-ios-blue/10 text-ios-blue text-xs font-semibold active:scale-95 transition">
+                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Transfer
+              </button>
+              <button onclick="openAccountModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-ios-blue text-white text-xs font-semibold active:scale-95 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Account
+              </button>
+            </div>
+          </div>
+
+          <!-- Assets List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-green">Assets</span>
+              <span id="assets-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+            </div>
+            <div id="accounts-assets-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Liabilities List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-ios-red">Liabilities</span>
+              <span id="liabilities-subtotal" class="text-xs font-bold text-slate-600 dark:text-slate-300 sensitive-amount">$0.00</span>
+            </div>
+            <div id="accounts-liabilities-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB B: REGISTERED CONTRIBUTION ROOM (TFSA / RRSP / FHSA) -->
+        <div id="subtab-wealth-registered" class="hidden space-y-4">
+          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Total Registered Investments</p>
+              <p id="reg-total-balance" class="text-2xl font-bold mt-0.5 sensitive-amount">$0.00</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Remaining Room: <span id="reg-total-remaining" class="font-semibold text-ios-green sensitive-amount">$0.00</span>
+              </p>
+            </div>
+            <button onclick="openAccountModal(null, 'tfsa')" class="flex items-center gap-1 px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold active:scale-95 transition shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Registered
+            </button>
+          </div>
+
+          <div id="registered-accounts-list" class="space-y-3"></div>
+
+          <p class="text-[11px] text-center text-slate-400 px-2">
+            Enter your available CRA contribution room per account. Transfers into a TFSA, RRSP, or FHSA can automatically update your contributed amount.
+          </p>
+        </div>
+      </section>
+
       <!-- TAB 3: BUDGETS (WITH ROLLOVER SUPPORT)                          -->
       <!-- =============================================================== -->
       <section id="tab-budgets" class="hidden space-y-4">
@@ -695,6 +823,10 @@
           <i data-lucide="arrow-left-right" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium">Activity</span>
         </button>
+        <button onclick="switchTab('wealth')" data-tab="wealth" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
+          <i data-lucide="landmark" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium">Wealth</span>
+        </button>
         <button onclick="switchTab('budgets')" data-tab="budgets" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
           <i data-lucide="pie-chart" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium">Budgets</span>
@@ -702,10 +834,6 @@
         <button onclick="switchTab('plan')" data-tab="plan" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
           <i data-lucide="calendar-days" class="w-5 h-5"></i>
           <span class="text-[10px] font-medium">Plan</span>
-        </button>
-        <button onclick="switchTab('settings')" data-tab="settings" class="tab-btn flex flex-col items-center gap-0.5 py-1 text-slate-400 dark:text-slate-500">
-          <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
-          <span class="text-[10px] font-medium">Insights</span>
         </button>
       </div>
     </nav>
@@ -726,9 +854,10 @@
       </div>
       <form id="tx-form" class="space-y-3.5">
         <input type="hidden" id="tx-id" />
-        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-ios-darkElevated">
+        <div class="grid grid-cols-3 p-1 rounded-xl bg-slate-100 dark:bg-ios-darkElevated">
           <button type="button" id="tx-type-expense" onclick="setTxFormType('expense')" class="py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-red shadow-sm transition">Expense</button>
           <button type="button" id="tx-type-income" onclick="setTxFormType('income')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 transition">Income</button>
+          <button type="button" id="tx-type-transfer" onclick="setTxFormType('transfer')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 transition">Transfer</button>
         </div>
 
         <div>
@@ -737,18 +866,34 @@
             class="w-full mt-1 text-2xl font-bold rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
         </div>
 
+        <div id="tx-accounts-row" class="grid grid-cols-1 gap-3">
+          <div>
+            <label id="tx-account-label" class="text-xs font-medium text-slate-500">Account (Optional)</label>
+            <select id="tx-account" onchange="updateTransferRoomVisibility()" class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue"></select>
+          </div>
+          <div id="tx-to-account-wrap" class="hidden">
+            <label class="text-xs font-medium text-slate-500">To Account</label>
+            <select id="tx-to-account" onchange="updateTransferRoomVisibility()" class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue"></select>
+          </div>
+        </div>
+
+        <label id="tx-reg-room-wrap" class="hidden flex items-center gap-2.5 p-3 rounded-xl bg-ios-blue/10 text-xs font-medium cursor-pointer">
+          <input id="tx-count-room" type="checkbox" checked class="w-4 h-4 rounded text-ios-blue shrink-0" />
+          <span class="text-slate-700 dark:text-slate-200">Count toward TFSA / RRSP / FHSA contribution room</span>
+        </label>
+
         <div>
-          <label class="text-xs font-medium text-slate-500">Merchant / Description</label>
+          <label id="tx-merchant-label" class="text-xs font-medium text-slate-500">Merchant / Description</label>
           <input id="tx-merchant" type="text" required placeholder="e.g., Farm Boy, Paycheck"
             class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
-          <div>
+          <div id="tx-category-wrap">
             <label class="text-xs font-medium text-slate-500">Category</label>
             <select id="tx-category" required class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue"></select>
           </div>
-          <div>
+          <div id="tx-date-wrap">
             <label class="text-xs font-medium text-slate-500">Date</label>
             <input id="tx-date" type="date" required class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
           </div>
@@ -818,6 +963,11 @@
           </div>
         </div>
 
+        <div class="text-xs">
+          <label class="font-semibold text-slate-500">Link Imported Rows to Account (Optional)</label>
+          <select id="csv-account-select" class="w-full mt-1 rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2 border border-slate-200 dark:border-slate-700 focus:outline-none"></select>
+        </div>
+
         <label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
           <input id="csv-flip-signs" type="checkbox" onchange="rebuildCsvPreview()" class="w-4 h-4 rounded text-ios-blue" />
           <span>Flip signs (Credit card statement where charges are positive)</span>
@@ -855,6 +1005,78 @@
       </form>
 
       <div id="rules-list" class="divide-y divide-slate-100 dark:divide-slate-800 max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Account Modal -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/50 ios-glass flex items-end md:items-center justify-center">
+    <div class="w-full max-w-md bg-ios-card dark:bg-ios-darkCard rounded-t-3xl md:rounded-3xl p-5 animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="acc-modal-title" class="text-lg font-bold">Add Account</h3>
+        <button onclick="closeModal('account-modal')" class="p-1.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="account-form" class="space-y-3.5">
+        <input type="hidden" id="acc-id" />
+        <div>
+          <label class="text-xs font-medium text-slate-500">Account Name</label>
+          <input id="acc-name" type="text" required placeholder="e.g., TD Chequing, Wealthsimple TFSA, Amex Cobalt"
+            class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-medium text-slate-500">Account Type</label>
+            <select id="acc-type" onchange="toggleAccountRegisteredFields()" class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue">
+              <optgroup label="Assets">
+                <option value="checking">Checking</option>
+                <option value="savings">Savings</option>
+                <option value="investment">Investment (Non-Reg)</option>
+                <option value="tfsa">TFSA (Registered)</option>
+                <option value="rrsp">RRSP (Registered)</option>
+                <option value="fhsa">FHSA (Registered)</option>
+              </optgroup>
+              <optgroup label="Liabilities">
+                <option value="credit">Credit Card</option>
+                <option value="loan">Loan / Mortgage</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-slate-500">Institution (Optional)</label>
+            <input id="acc-institution" type="text" placeholder="e.g., TD, Wealthsimple"
+              class="w-full mt-1 text-sm rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+          </div>
+        </div>
+        <div>
+          <label id="acc-balance-label" class="text-xs font-medium text-slate-500">Current Balance</label>
+          <input id="acc-balance" type="number" step="0.01" required placeholder="0.00"
+            class="w-full mt-1 text-xl font-bold rounded-xl bg-slate-100 dark:bg-ios-darkElevated px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+          <p id="acc-liability-hint" class="hidden text-[11px] text-slate-400 mt-1">Enter amount owed as a positive number (e.g., 1250.00).</p>
+        </div>
+
+        <!-- Registered Account Contribution Room Fields -->
+        <div id="acc-reg-fields" class="hidden space-y-3 p-3.5 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/60 dark:border-indigo-800/50">
+          <p class="text-xs font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider">CRA Contribution Room</p>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Available Room</label>
+              <input id="acc-reg-limit" type="number" step="0.01" min="0" placeholder="7000"
+                class="w-full mt-1 text-sm font-semibold rounded-xl bg-white dark:bg-ios-darkElevated px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            </div>
+            <div>
+              <label class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Contributed YTD</label>
+              <input id="acc-reg-contributed" type="number" step="0.01" min="0" placeholder="0"
+                class="w-full mt-1 text-sm font-semibold rounded-xl bg-white dark:bg-ios-darkElevated px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="acc-delete-btn" onclick="deleteCurrentAccount()" class="hidden px-4 py-3 rounded-xl bg-ios-red/10 text-ios-red font-semibold text-sm">Delete</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-ios-blue text-white font-semibold text-sm">Save Account</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1168,13 +1390,27 @@
       sinkingFunds: [],
       paydays: [],
       csvRules: JSON.parse(JSON.stringify(DEFAULT_CSV_RULES)),
+      accounts: [],
+      netWorthHistory: [],
       ignoredRecurring: [],
       priceHikeAlerts: []
+    };
+
+    const ACCOUNT_TYPE_META = {
+      checking:   { label: 'Checking',     isLiability: false, icon: 'wallet',      color: '#007AFF', registered: false },
+      savings:    { label: 'Savings',      isLiability: false, icon: 'piggy-bank',  color: '#34C759', registered: false },
+      investment: { label: 'Investment',   isLiability: false, icon: 'trending-up', color: '#5856D6', registered: false },
+      tfsa:       { label: 'TFSA',         isLiability: false, icon: 'shield-check',color: '#00C7BE', registered: true  },
+      rrsp:       { label: 'RRSP',         isLiability: false, icon: 'landmark',    color: '#AF52DE', registered: true  },
+      fhsa:       { label: 'FHSA',         isLiability: false, icon: 'home',        color: '#FF9500', registered: true  },
+      credit:     { label: 'Credit Card',  isLiability: true,  icon: 'credit-card', color: '#FF3B30', registered: false },
+      loan:       { label: 'Loan / Debt',  isLiability: true,  icon: 'file-minus',  color: '#FF2D55', registered: false }
     };
 
     // Runtime UI state
     let currentTab = 'dashboard';
     let currentPlanSegment = 'calendar';
+    let currentWealthSegment = 'overview';
     let selectedDate = new Date();
     let selectedCalDay = new Date().getDate();
     let txTypeFilter = 'all';
@@ -1184,6 +1420,7 @@
     let lastActiveTime = Date.now();
     let donutChartInstance = null;
     let barChartInstance = null;
+    let netWorthChartInstance = null;
     let confirmCallback = null;
     let detectedRecurringCandidates = [];
 
@@ -1240,6 +1477,21 @@
       if (!Array.isArray(merged.csvRules) || !merged.csvRules.length) {
         merged.csvRules = JSON.parse(JSON.stringify(DEFAULT_CSV_RULES));
       }
+      if (!Array.isArray(merged.accounts)) merged.accounts = [];
+      else {
+        merged.accounts = merged.accounts.map(a => {
+          const meta = ACCOUNT_TYPE_META[a.type] || ACCOUNT_TYPE_META.checking;
+          return {
+            institution: '',
+            balance: 0,
+            isLiability: meta.isLiability,
+            contributionLimit: 0,
+            contributedYTD: 0,
+            ...a
+          };
+        });
+      }
+      if (!Array.isArray(merged.netWorthHistory)) merged.netWorthHistory = [];
       if (!Array.isArray(merged.ignoredRecurring)) merged.ignoredRecurring = [];
       if (!Array.isArray(merged.priceHikeAlerts)) merged.priceHikeAlerts = [];
       return merged;
@@ -1647,16 +1899,18 @@
       const titles = {
         dashboard: 'Dashboard',
         transactions: 'Activity',
+        wealth: 'Wealth & Net Worth',
         budgets: 'Budgets',
         plan: 'Plan & Cash Flow',
         settings: 'Insights & Settings'
       };
       document.getElementById('header-title').textContent = titles[tab] || 'ClearLedger';
-      document.getElementById('month-selector-bar').classList.toggle('hidden', tab === 'settings');
+      document.getElementById('month-selector-bar').classList.toggle('hidden', ['settings', 'wealth'].includes(tab));
       document.getElementById('fab-add-tx').classList.toggle('hidden', !['dashboard', 'transactions'].includes(tab));
 
-      ['dashboard', 'transactions', 'budgets', 'plan', 'settings'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      ['dashboard', 'transactions', 'wealth', 'budgets', 'plan', 'settings'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1666,7 +1920,26 @@
         btn.classList.toggle('dark:text-slate-500', !active);
       });
 
+      const gearBtn = document.getElementById('header-settings-btn');
+      if (gearBtn) {
+        gearBtn.classList.toggle('text-ios-blue', tab === 'settings');
+        gearBtn.classList.toggle('bg-ios-blue/15', tab === 'settings');
+      }
+
       renderAll();
+    }
+
+    function switchWealthSegment(seg) {
+      currentWealthSegment = seg;
+      document.getElementById('seg-nw-btn').className = seg === 'overview'
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      document.getElementById('seg-reg-btn').className = seg === 'registered'
+        ? 'py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkElevated shadow-sm transition'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 transition';
+      document.getElementById('subtab-wealth-overview').classList.toggle('hidden', seg !== 'overview');
+      document.getElementById('subtab-wealth-registered').classList.toggle('hidden', seg !== 'registered');
+      if (seg === 'overview') renderNetWorthChart();
     }
 
     function changeMonth(delta) {
@@ -1924,8 +2197,10 @@
       if (ignCountEl) ignCountEl.textContent = String((appState.ignoredRecurring || []).length);
 
       populateCategoryFilterDropdown();
+      populateAccountFilterDropdown();
       renderDashboard();
       renderTransactions();
+      renderWealth();
       renderBudgets();
       renderPlanTab();
       renderCharts();
@@ -1944,6 +2219,13 @@
       const savingsRate = income > 0 ? Math.max(0, Math.round(((income - expenses) / income) * 100)) : 0;
 
       document.getElementById('dash-net-balance').textContent = formatMoney(net);
+      const nwTotals = getNetWorthTotals();
+      const dashNwEl = document.getElementById('dash-net-worth');
+      if (dashNwEl) {
+        dashNwEl.textContent = formatMoney(nwTotals.netWorth);
+        document.getElementById('dash-nw-assets').textContent = formatMoney(nwTotals.assets);
+        document.getElementById('dash-nw-liab').textContent = `-${formatMoney(nwTotals.liabilities)}`;
+      }
       document.getElementById('dash-income').textContent = formatMoney(income);
       document.getElementById('dash-expenses').textContent = formatMoney(expenses);
       document.getElementById('dash-savings-rate').textContent = `${savingsRate}% Saved`;
@@ -2024,23 +2306,44 @@
       }
     }
 
+    function getAccountNameById(id) {
+      if (!id) return '';
+      const acc = appState.accounts.find(a => a.id === id);
+      return acc ? acc.name : '';
+    }
+
     function renderTxRowHTML(tx) {
+      const isTransfer = tx.type === 'transfer';
       const isExp = tx.type === 'expense';
       const catObj = appState.categories.find(c => c.name === tx.category);
-      const dotColor = isExp ? (catObj ? catObj.color : '#8E8E93') : '#34C759';
+      const dotColor = isTransfer ? '#007AFF' : isExp ? (catObj ? catObj.color : '#8E8E93') : '#34C759';
+      const iconName = isTransfer ? 'arrow-left-right' : isExp ? 'shopping-bag' : 'banknote';
+      const fromName = getAccountNameById(tx.accountId);
+      const toName = getAccountNameById(tx.toAccountId);
+      let subline = '';
+      if (isTransfer) {
+        subline = (fromName && toName) ? `${escapeHTML(fromName)} → ${escapeHTML(toName)}` : 'Transfer';
+        if (tx.note) subline += ' • ' + escapeHTML(tx.note);
+      } else {
+        subline = escapeHTML(tx.category);
+        if (fromName) subline += ' • ' + escapeHTML(fromName);
+        if (tx.note) subline += ' • ' + escapeHTML(tx.note);
+      }
+      const amtClass = isTransfer ? 'text-ios-blue' : isExp ? 'text-slate-900 dark:text-white' : 'text-ios-green';
+      const prefix = isTransfer ? '' : isExp ? '-' : '+';
       return `
         <div onclick="openTransactionModal('${tx.id}')" class="py-3 flex items-center justify-between gap-3 cursor-pointer active:opacity-70 transition">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${dotColor}20; color: ${dotColor}">
-              <i data-lucide="${isExp ? 'shopping-bag' : 'banknote'}" class="w-4 h-4"></i>
+              <i data-lucide="${iconName}" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0">
               <p class="text-sm font-semibold truncate">${escapeHTML(tx.merchant)}</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHTML(tx.category)}${tx.note ? ' • ' + escapeHTML(tx.note) : ''}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${subline}</p>
             </div>
           </div>
           <div class="text-right shrink-0">
-            <p class="text-sm font-bold sensitive-amount ${isExp ? 'text-slate-900 dark:text-white' : 'text-ios-green'}">${isExp ? '-' : '+'}${formatMoney(tx.amount)}</p>
+            <p class="text-sm font-bold sensitive-amount ${amtClass}">${prefix}${formatMoney(tx.amount)}</p>
             <p class="text-[10px] text-slate-400">${tx.date}</p>
           </div>
         </div>
@@ -2086,10 +2389,13 @@
 
       const query = (document.getElementById('tx-search').value || '').toLowerCase().trim();
       const catFilter = document.getElementById('tx-category-filter').value;
+      const accFilterEl = document.getElementById('tx-account-filter');
+      const accFilter = accFilterEl ? accFilterEl.value : 'all';
       let list = getMonthTransactions();
 
       if (txTypeFilter !== 'all') list = list.filter(t => t.type === txTypeFilter);
       if (catFilter !== 'all') list = list.filter(t => t.category === catFilter);
+      if (accFilter !== 'all') list = list.filter(t => t.accountId === accFilter || t.toAccountId === accFilter);
       if (query) {
         list = list.filter(t =>
           (t.merchant || '').toLowerCase().includes(query) ||
@@ -2126,23 +2432,66 @@
       lucide.createIcons();
     }
 
+    function populateAccountDropdowns() {
+      const opts = `<option value="">None (Unlinked)</option>` +
+        appState.accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)} (${(ACCOUNT_TYPE_META[a.type] || {}).label || a.type})</option>`).join('');
+      const reqOpts = appState.accounts.length
+        ? appState.accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)} (${(ACCOUNT_TYPE_META[a.type] || {}).label || a.type})</option>`).join('')
+        : `<option value="">No accounts yet — add one in Wealth</option>`;
+
+      const accSel = document.getElementById('tx-account');
+      const toSel = document.getElementById('tx-to-account');
+      if (accSel) accSel.innerHTML = txFormType === 'transfer' ? reqOpts : opts;
+      if (toSel) toSel.innerHTML = reqOpts;
+    }
+
+    function updateTransferRoomVisibility() {
+      const wrap = document.getElementById('tx-reg-room-wrap');
+      if (!wrap) return;
+      if (txFormType !== 'transfer') {
+        wrap.classList.add('hidden');
+        return;
+      }
+      const toId = document.getElementById('tx-to-account').value;
+      const toAcc = appState.accounts.find(a => a.id === toId);
+      const isReg = toAcc && ['tfsa', 'rrsp', 'fhsa'].includes(toAcc.type);
+      wrap.classList.toggle('hidden', !isReg);
+    }
+
     function setTxFormType(type) {
       txFormType = type;
       const expBtn = document.getElementById('tx-type-expense');
       const incBtn = document.getElementById('tx-type-income');
-      if (type === 'expense') {
-        expBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-red shadow-sm transition';
-        incBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 transition';
-      } else {
-        incBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-green shadow-sm transition';
-        expBtn.className = 'py-2 rounded-lg text-xs font-semibold text-slate-500 transition';
-      }
+      const trnBtn = document.getElementById('tx-type-transfer');
+      const inactive = 'py-2 rounded-lg text-xs font-semibold text-slate-500 transition';
+      expBtn.className = type === 'expense' ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-red shadow-sm transition' : inactive;
+      incBtn.className = type === 'income' ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-green shadow-sm transition' : inactive;
+      trnBtn.className = type === 'transfer' ? 'py-2 rounded-lg text-xs font-semibold bg-white dark:bg-ios-darkCard text-ios-blue shadow-sm transition' : inactive;
+
+      const isTransfer = type === 'transfer';
+      document.getElementById('tx-account-label').textContent = isTransfer ? 'From Account' : 'Account (Optional)';
+      document.getElementById('tx-to-account-wrap').classList.toggle('hidden', !isTransfer);
+      document.getElementById('tx-accounts-row').className = isTransfer ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-1 gap-3';
+      document.getElementById('tx-category-wrap').classList.toggle('hidden', isTransfer);
+      document.getElementById('tx-date-wrap').className = isTransfer ? 'col-span-2' : '';
+      document.getElementById('tx-merchant-label').textContent = isTransfer ? 'Transfer Label (Optional)' : 'Merchant / Description';
+      document.getElementById('tx-merchant').required = !isTransfer;
+      document.getElementById('tx-merchant').placeholder = isTransfer ? 'e.g., Credit Card Payment, TFSA Contribution' : 'e.g., Farm Boy, Paycheck';
+
       const catSelect = document.getElementById('tx-category');
-      const opts = type === 'expense' ? appState.categories.map(c => c.name) : INCOME_CATEGORIES;
-      catSelect.innerHTML = opts.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      if (isTransfer) {
+        catSelect.innerHTML = `<option value="Transfer">Transfer</option>`;
+        catSelect.required = false;
+      } else {
+        catSelect.required = true;
+        const opts = type === 'expense' ? appState.categories.map(c => c.name) : INCOME_CATEGORIES;
+        catSelect.innerHTML = opts.map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('');
+      }
+      populateAccountDropdowns();
+      updateTransferRoomVisibility();
     }
 
-    function openTransactionModal(id = null) {
+    function openTransactionModal(id = null, preset = null) {
       document.getElementById('tx-form').reset();
       document.getElementById('tx-id').value = id || '';
       document.getElementById('tx-delete-btn').classList.toggle('hidden', !id);
@@ -2157,45 +2506,100 @@
         document.getElementById('tx-category').value = tx.category;
         document.getElementById('tx-date').value = tx.date;
         document.getElementById('tx-note').value = tx.note || '';
+        if (tx.accountId) document.getElementById('tx-account').value = tx.accountId;
+        if (tx.toAccountId) document.getElementById('tx-to-account').value = tx.toAccountId;
+        document.getElementById('tx-count-room').checked = !!tx.countTowardRoom;
+        updateTransferRoomVisibility();
       } else {
-        document.getElementById('tx-modal-title').textContent = 'New Transaction';
-        setTxFormType('expense');
+        document.getElementById('tx-modal-title').textContent = preset && preset.type === 'transfer' ? 'New Transfer' : 'New Transaction';
+        setTxFormType((preset && preset.type) || 'expense');
         document.getElementById('tx-date').value = getTodayISO();
+        if (preset && preset.fromAccountId) document.getElementById('tx-account').value = preset.fromAccountId;
+        if (preset && preset.toAccountId) document.getElementById('tx-to-account').value = preset.toAccountId;
+        if (preset && preset.merchant) document.getElementById('tx-merchant').value = preset.merchant;
+        document.getElementById('tx-count-room').checked = true;
+        updateTransferRoomVisibility();
       }
       document.getElementById('tx-modal').classList.remove('hidden');
+    }
+
+    function openTransferQuickModal(toAccountId = null) {
+      if (appState.accounts.length < 2) {
+        showToast('Add at least 2 accounts in Wealth to log a transfer');
+        return;
+      }
+      const defaultFrom = appState.accounts.find(a => a.type === 'checking' && a.id !== toAccountId) || appState.accounts.find(a => a.id !== toAccountId) || appState.accounts[0];
+      const defaultTo = toAccountId ? appState.accounts.find(a => a.id === toAccountId) : (appState.accounts.find(a => a.id !== defaultFrom.id) || appState.accounts[1]);
+      const isReg = defaultTo && ['tfsa', 'rrsp', 'fhsa'].includes(defaultTo.type);
+      openTransactionModal(null, {
+        type: 'transfer',
+        fromAccountId: defaultFrom ? defaultFrom.id : '',
+        toAccountId: defaultTo ? defaultTo.id : '',
+        merchant: isReg ? `${defaultTo.name} Contribution` : ''
+      });
     }
 
     document.getElementById('tx-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const id = document.getElementById('tx-id').value;
+      const accountId = document.getElementById('tx-account').value || '';
+      const toAccountId = txFormType === 'transfer' ? (document.getElementById('tx-to-account').value || '') : '';
+
+      if (txFormType === 'transfer') {
+        if (!accountId || !toAccountId) {
+          showToast('Select both From and To accounts');
+          return;
+        }
+        if (accountId === toAccountId) {
+          showToast('From and To accounts must be different');
+          return;
+        }
+      }
+
+      const rawMerchant = document.getElementById('tx-merchant').value.trim();
+      const defaultTransferLabel = `${getAccountNameById(accountId)} → ${getAccountNameById(toAccountId)}`;
+      const toAcc = appState.accounts.find(a => a.id === toAccountId);
+      const countTowardRoom = txFormType === 'transfer' && toAcc && ['tfsa', 'rrsp', 'fhsa'].includes(toAcc.type) && document.getElementById('tx-count-room').checked;
+
       const payload = {
         id: id || 'tx-' + Date.now(),
         type: txFormType,
         amount: parseFloat(document.getElementById('tx-amount').value),
-        merchant: document.getElementById('tx-merchant').value.trim(),
-        category: document.getElementById('tx-category').value,
+        merchant: rawMerchant || (txFormType === 'transfer' ? defaultTransferLabel : 'Transaction'),
+        category: txFormType === 'transfer' ? 'Transfer' : document.getElementById('tx-category').value,
         date: document.getElementById('tx-date').value,
-        note: document.getElementById('tx-note').value.trim()
+        note: document.getElementById('tx-note').value.trim(),
+        accountId,
+        toAccountId,
+        countTowardRoom
       };
+
       if (id) {
         const idx = appState.transactions.findIndex(t => t.id === id);
-        if (idx !== -1) appState.transactions[idx] = payload;
+        if (idx !== -1) {
+          applyTransactionToAccounts(appState.transactions[idx], -1);
+          appState.transactions[idx] = payload;
+        }
       } else {
         appState.transactions.push(payload);
       }
+      applyTransactionToAccounts(payload, 1);
+
       const scanRes = runRecurringEngine();
       closeModal('tx-modal');
       renderAll();
       if (scanRes.newlyMatchedCount || scanRes.newAlertsCount) {
         showToast(`Saved • ${scanRes.newlyMatchedCount} bill matched • ${scanRes.newAlertsCount} price alert`);
       } else {
-        showToast(id ? 'Transaction updated' : 'Transaction added');
+        showToast(id ? 'Transaction updated' : (txFormType === 'transfer' ? 'Transfer recorded' : 'Transaction added'));
       }
     });
 
     function deleteCurrentTransaction() {
       const id = document.getElementById('tx-id').value;
       if (!id) return;
+      const existing = appState.transactions.find(t => t.id === id);
+      if (existing) applyTransactionToAccounts(existing, -1);
       appState.transactions = appState.transactions.filter(t => t.id !== id);
       saveState();
       closeModal('tx-modal');
@@ -2208,6 +2612,11 @@
     // =========================================================================
     function openCsvImportModal() {
       resetCsvModal();
+      const sel = document.getElementById('csv-account-select');
+      if (sel) {
+        sel.innerHTML = `<option value="">None (Do not update an account balance)</option>` +
+          appState.accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)} (${(ACCOUNT_TYPE_META[a.type] || {}).label || a.type})</option>`).join('');
+      }
       document.getElementById('csv-modal').classList.remove('hidden');
       lucide.createIcons();
     }
@@ -2442,16 +2851,20 @@
         showToast('No rows selected to import');
         return;
       }
+      const linkedAccId = (document.getElementById('csv-account-select') && document.getElementById('csv-account-select').value) || '';
       toAdd.forEach((item, idx) => {
-        appState.transactions.push({
+        const tx = {
           id: 'csv-' + Date.now() + '-' + idx,
           type: item.type,
           amount: item.amount,
           merchant: item.merchant,
           category: item.category,
           date: item.date,
-          note: 'CSV Import'
-        });
+          note: 'CSV Import',
+          accountId: linkedAccId
+        };
+        appState.transactions.push(tx);
+        if (linkedAccId) applyTransactionToAccounts(tx, 1);
       });
       const scanRes = runRecurringEngine();
       closeModal('csv-modal');
@@ -3161,6 +3574,326 @@
     });
 
     // =========================================================================
+    // WEALTH: ACCOUNTS, NET WORTH, SNAPSHOTS & REGISTERED ROOM (TFSA/RRSP/FHSA)
+    // =========================================================================
+    function populateAccountFilterDropdown() {
+      const sel = document.getElementById('tx-account-filter');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="all">All Accounts</option>` +
+        appState.accounts.map(a => `<option value="${a.id}">${escapeHTML(a.name)}</option>`).join('');
+      if (appState.accounts.some(a => a.id === cur)) sel.value = cur;
+    }
+
+    function getNetWorthTotals() {
+      let assets = 0;
+      let liabilities = 0;
+      appState.accounts.forEach(a => {
+        const bal = Number(a.balance || 0);
+        if (a.isLiability) liabilities += bal;
+        else assets += bal;
+      });
+      return {
+        assets: Math.round(assets * 100) / 100,
+        liabilities: Math.round(liabilities * 100) / 100,
+        netWorth: Math.round((assets - liabilities) * 100) / 100
+      };
+    }
+
+    function recordNetWorthSnapshot(dateISO = getTodayISO()) {
+      if (!appState.accounts.length) return;
+      const { assets, liabilities, netWorth } = getNetWorthTotals();
+      const idx = appState.netWorthHistory.findIndex(h => h.date === dateISO);
+      const snap = { date: dateISO, assets, liabilities, netWorth };
+      if (idx !== -1) appState.netWorthHistory[idx] = snap;
+      else appState.netWorthHistory.push(snap);
+      appState.netWorthHistory.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function manualNetWorthSnapshot() {
+      if (!appState.accounts.length) {
+        showToast('Add an account first');
+        return;
+      }
+      recordNetWorthSnapshot();
+      saveState();
+      renderWealth();
+      showToast('Net worth snapshot saved for today');
+    }
+
+    function applyTransactionToAccounts(tx, multiplier = 1) {
+      if (!tx) return;
+      const amt = Number(tx.amount || 0) * multiplier;
+      if (!amt) return;
+      const round2 = v => Math.round(v * 100) / 100;
+
+      if (tx.type === 'expense' && tx.accountId) {
+        const acc = appState.accounts.find(a => a.id === tx.accountId);
+        if (acc) acc.balance = round2(Number(acc.balance || 0) + (acc.isLiability ? amt : -amt));
+      } else if (tx.type === 'income' && tx.accountId) {
+        const acc = appState.accounts.find(a => a.id === tx.accountId);
+        if (acc) acc.balance = round2(Number(acc.balance || 0) + (acc.isLiability ? -amt : amt));
+      } else if (tx.type === 'transfer') {
+        const fromAcc = appState.accounts.find(a => a.id === tx.accountId);
+        const toAcc = appState.accounts.find(a => a.id === tx.toAccountId);
+        if (fromAcc) fromAcc.balance = round2(Number(fromAcc.balance || 0) + (fromAcc.isLiability ? amt : -amt));
+        if (toAcc) {
+          toAcc.balance = round2(Number(toAcc.balance || 0) + (toAcc.isLiability ? -amt : amt));
+          if (tx.countTowardRoom && ['tfsa', 'rrsp', 'fhsa'].includes(toAcc.type)) {
+            toAcc.contributedYTD = Math.max(0, round2(Number(toAcc.contributedYTD || 0) + amt));
+          }
+        }
+      }
+      recordNetWorthSnapshot();
+    }
+
+    function renderWealth() {
+      const { assets, liabilities, netWorth } = getNetWorthTotals();
+      const nwEl = document.getElementById('nw-hero-total');
+      if (!nwEl) return;
+      nwEl.textContent = formatMoney(netWorth);
+      document.getElementById('nw-hero-assets').textContent = formatMoney(assets);
+      document.getElementById('nw-hero-liabilities').textContent = `-${formatMoney(liabilities)}`;
+      document.getElementById('assets-subtotal').textContent = formatMoney(assets);
+      document.getElementById('liabilities-subtotal').textContent = `-${formatMoney(liabilities)}`;
+
+      // Net Worth delta badge
+      const badge = document.getElementById('nw-delta-badge');
+      if (appState.netWorthHistory.length >= 2) {
+        const first = appState.netWorthHistory[0].netWorth;
+        const last = appState.netWorthHistory[appState.netWorthHistory.length - 1].netWorth;
+        const diff = last - first;
+        badge.textContent = `${diff >= 0 ? '+' : ''}${formatMoney(diff)}`;
+        badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full sensitive-amount ${diff >= 0 ? 'bg-ios-green/15 text-ios-green' : 'bg-ios-red/15 text-ios-red'}`;
+      } else {
+        badge.textContent = `${appState.netWorthHistory.length} snapshot${appState.netWorthHistory.length === 1 ? '' : 's'}`;
+        badge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-ios-darkElevated text-slate-500';
+      }
+
+      // Render Assets & Liabilities lists
+      const assetAccs = appState.accounts.filter(a => !a.isLiability);
+      const liabAccs = appState.accounts.filter(a => a.isLiability);
+
+      const renderAccCard = (a) => {
+        const meta = ACCOUNT_TYPE_META[a.type] || ACCOUNT_TYPE_META.checking;
+        return `
+          <div onclick="openAccountModal('${a.id}')" class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-3.5 shadow-sm border border-slate-200/50 dark:border-slate-800 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background-color: ${meta.color}20; color: ${meta.color}">
+                <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-semibold truncate">${escapeHTML(a.name)}</p>
+                  ${meta.registered ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 shrink-0">${meta.label}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">${escapeHTML(a.institution || meta.label)}</p>
+              </div>
+            </div>
+            <span class="text-sm font-bold shrink-0 sensitive-amount ${a.isLiability ? 'text-ios-red' : 'text-slate-900 dark:text-white'}">${a.isLiability ? '-' : ''}${formatMoney(a.balance)}</span>
+          </div>
+        `;
+      };
+
+      document.getElementById('accounts-assets-list').innerHTML = assetAccs.length
+        ? assetAccs.map(renderAccCard).join('')
+        : `<div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/50 dark:border-slate-800">No asset accounts yet. Tap Add Account to start.</div>`;
+
+      document.getElementById('accounts-liabilities-list').innerHTML = liabAccs.length
+        ? liabAccs.map(renderAccCard).join('')
+        : `<div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 text-center text-xs text-slate-400 border border-slate-200/50 dark:border-slate-800">No credit cards or loans tracked.</div>`;
+
+      renderRegisteredRoom();
+      renderNetWorthChart();
+    }
+
+    function renderRegisteredRoom() {
+      const regAccs = appState.accounts.filter(a => ['tfsa', 'rrsp', 'fhsa'].includes(a.type));
+      const totalBal = regAccs.reduce((s, a) => s + Number(a.balance || 0), 0);
+      const totalRem = regAccs.reduce((s, a) => s + Math.max(0, Number(a.contributionLimit || 0) - Number(a.contributedYTD || 0)), 0);
+
+      document.getElementById('reg-total-balance').textContent = formatMoney(totalBal);
+      document.getElementById('reg-total-remaining').textContent = formatMoney(totalRem);
+
+      const container = document.getElementById('registered-accounts-list');
+      if (!regAccs.length) {
+        container.innerHTML = `
+          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-6 text-center space-y-2 border border-slate-200/50 dark:border-slate-800">
+            <p class="text-xs text-slate-500 dark:text-slate-400">No TFSA, RRSP, or FHSA accounts tracked yet.</p>
+            <p class="text-[11px] text-slate-400">Tap <strong>Add Registered</strong> above to track your CRA contribution room.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = regAccs.map(a => {
+        const meta = ACCOUNT_TYPE_META[a.type] || ACCOUNT_TYPE_META.tfsa;
+        const limit = Number(a.contributionLimit || 0);
+        const used = Number(a.contributedYTD || 0);
+        const rem = limit - used;
+        const pct = limit > 0 ? Math.round((used / limit) * 100) : 0;
+        const over = rem < 0;
+        const barColor = over ? 'bg-ios-red' : pct >= 85 ? 'bg-ios-orange' : 'bg-ios-green';
+
+        return `
+          <div class="bg-ios-card dark:bg-ios-darkCard rounded-2xl p-4 shadow-sm border border-slate-200/50 dark:border-slate-800 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div onclick="openAccountModal('${a.id}')" class="min-w-0 cursor-pointer flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background-color: ${meta.color}20; color: ${meta.color}">${meta.label}</span>
+                  <p class="text-sm font-semibold truncate">${escapeHTML(a.name)}</p>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Balance: <span class="font-bold text-slate-900 dark:text-white sensitive-amount">${formatMoney(a.balance)}</span></p>
+              </div>
+              <button onclick="openTransferQuickModal('${a.id}')" class="px-2.5 py-1.5 rounded-lg bg-ios-blue/10 text-ios-blue text-xs font-semibold shrink-0 active:scale-95 transition">
+                + Contribute
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[11px] mb-1.5">
+                <span class="text-slate-500 dark:text-slate-400">Contribution Room Used</span>
+                <span class="font-semibold sensitive-amount">${formatMoney(used)} / ${formatMoney(limit)}</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-100 dark:bg-ios-darkElevated rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${Math.min(100, pct)}%"></div>
+              </div>
+              <div class="flex justify-between mt-1.5 text-[11px]">
+                <span class="text-slate-400">${pct}% of room</span>
+                <span class="font-semibold sensitive-amount ${over ? 'text-ios-red' : 'text-ios-green'}">
+                  ${over ? formatMoney(Math.abs(rem)) + ' OVER LIMIT' : formatMoney(rem) + ' room left'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderNetWorthChart() {
+      if (typeof Chart === 'undefined') return;
+      const canvas = document.getElementById('networth-line-chart');
+      const emptyEl = document.getElementById('nw-chart-empty');
+      if (!canvas) return;
+      if (netWorthChartInstance) { netWorthChartInstance.destroy(); netWorthChartInstance = null; }
+
+      if (!appState.netWorthHistory.length) {
+        canvas.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      canvas.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      const isDark = appState.settings.darkMode;
+      const textColor = isDark ? '#A1A1AA' : '#64748B';
+      const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)';
+      const labels = appState.netWorthHistory.map(h => {
+        const d = new Date(h.date + 'T12:00:00');
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      });
+      const values = appState.netWorthHistory.map(h => h.netWorth);
+
+      netWorthChartInstance = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Net Worth',
+            data: values,
+            borderColor: '#007AFF',
+            backgroundColor: 'rgba(0, 122, 255, 0.14)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#007AFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor, font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: textColor, font: { size: 10 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function toggleAccountRegisteredFields() {
+      const type = document.getElementById('acc-type').value;
+      const meta = ACCOUNT_TYPE_META[type] || ACCOUNT_TYPE_META.checking;
+      document.getElementById('acc-reg-fields').classList.toggle('hidden', !meta.registered);
+      document.getElementById('acc-liability-hint').classList.toggle('hidden', !meta.isLiability);
+      document.getElementById('acc-balance-label').textContent = meta.isLiability ? 'Current Balance Owed' : 'Current Balance';
+    }
+
+    function openAccountModal(id = null, defaultType = 'checking') {
+      document.getElementById('account-form').reset();
+      document.getElementById('acc-id').value = id || '';
+      document.getElementById('acc-delete-btn').classList.toggle('hidden', !id);
+
+      if (id) {
+        const a = appState.accounts.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById('acc-modal-title').textContent = 'Edit Account';
+        document.getElementById('acc-name').value = a.name;
+        document.getElementById('acc-type').value = a.type;
+        document.getElementById('acc-institution').value = a.institution || '';
+        document.getElementById('acc-balance').value = a.balance;
+        document.getElementById('acc-reg-limit').value = a.contributionLimit || 0;
+        document.getElementById('acc-reg-contributed').value = a.contributedYTD || 0;
+      } else {
+        document.getElementById('acc-modal-title').textContent = 'Add Account';
+        document.getElementById('acc-type').value = defaultType;
+        if (defaultType === 'tfsa') document.getElementById('acc-reg-limit').value = 7000;
+        else if (defaultType === 'fhsa') document.getElementById('acc-reg-limit').value = 8000;
+      }
+      toggleAccountRegisteredFields();
+      document.getElementById('account-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('account-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('acc-id').value;
+      const type = document.getElementById('acc-type').value;
+      const meta = ACCOUNT_TYPE_META[type] || ACCOUNT_TYPE_META.checking;
+      const payload = {
+        id: id || 'acc-' + Date.now(),
+        name: document.getElementById('acc-name').value.trim(),
+        type,
+        institution: document.getElementById('acc-institution').value.trim(),
+        balance: parseFloat(document.getElementById('acc-balance').value) || 0,
+        isLiability: meta.isLiability,
+        contributionLimit: meta.registered ? (parseFloat(document.getElementById('acc-reg-limit').value) || 0) : 0,
+        contributedYTD: meta.registered ? (parseFloat(document.getElementById('acc-reg-contributed').value) || 0) : 0
+      };
+      if (id) {
+        const idx = appState.accounts.findIndex(a => a.id === id);
+        if (idx !== -1) appState.accounts[idx] = payload;
+      } else {
+        appState.accounts.push(payload);
+      }
+      recordNetWorthSnapshot();
+      saveState();
+      closeModal('account-modal');
+      renderAll();
+      showToast(id ? 'Account updated' : 'Account added');
+    });
+
+    function deleteCurrentAccount() {
+      const id = document.getElementById('acc-id').value;
+      if (!id) return;
+      appState.accounts = appState.accounts.filter(a => a.id !== id);
+      recordNetWorthSnapshot();
+      saveState();
+      closeModal('account-modal');
+      renderAll();
+      showToast('Account deleted');
+    }
+
+    // =========================================================================
     // CHARTS (Chart.js)
     // =========================================================================
     function renderCharts() {
@@ -3386,6 +4119,40 @@
           { id: 'g1', name: 'Emergency Fund (6 Months)', target: 15000, saved: 9400, targetDate: `${y + 1}-08-01` }
         ];
 
+        appState.accounts = [
+          { id: 'acc-chq',  name: 'TD Chequing',             type: 'checking',   institution: 'TD',           balance: 6420.00,  isLiability: false, contributionLimit: 0,     contributedYTD: 0 },
+          { id: 'acc-sav',  name: 'EQ High-Interest Savings',type: 'savings',    institution: 'EQ Bank',      balance: 12500.00, isLiability: false, contributionLimit: 0,     contributedYTD: 0 },
+          { id: 'acc-tfsa', name: 'Wealthsimple TFSA',       type: 'tfsa',       institution: 'Wealthsimple', balance: 34800.00, isLiability: false, contributionLimit: 7000,  contributedYTD: 5250 },
+          { id: 'acc-rrsp', name: 'Group RRSP',              type: 'rrsp',       institution: 'Manulife',     balance: 28400.00, isLiability: false, contributionLimit: 14500, contributedYTD: 9800 },
+          { id: 'acc-fhsa', name: 'Wealthsimple FHSA',       type: 'fhsa',       institution: 'Wealthsimple', balance: 16200.00, isLiability: false, contributionLimit: 8000,  contributedYTD: 6000 },
+          { id: 'acc-cc',   name: 'Amex Cobalt',             type: 'credit',     institution: 'Amex',         balance: 1185.40,  isLiability: true,  contributionLimit: 0,     contributedYTD: 0 },
+          { id: 'acc-loan', name: 'Student Loan',            type: 'loan',       institution: 'NSLSC',        balance: 4200.00,  isLiability: true,  contributionLimit: 0,     contributedYTD: 0 }
+        ];
+
+        // Link a few sample transactions & add 2 Transfers (CC Payment + TFSA Contribution)
+        appState.transactions[0].accountId = 'acc-chq';
+        appState.transactions[1].accountId = 'acc-chq';
+        appState.transactions[2].accountId = 'acc-chq';
+        appState.transactions[3].accountId = 'acc-cc';
+        appState.transactions[4].accountId = 'acc-cc';
+        appState.transactions.push(
+          { id: 's20', type: 'transfer', amount: 850.00, merchant: 'Amex Cobalt Payment', category: 'Transfer', date: `${y}-${m}-06`, note: 'Monthly statement payoff', accountId: 'acc-chq', toAccountId: 'acc-cc', countTowardRoom: false },
+          { id: 's21', type: 'transfer', amount: 500.00, merchant: 'Wealthsimple TFSA Contribution', category: 'Transfer', date: `${y}-${m}-07`, note: 'Auto-deposit', accountId: 'acc-chq', toAccountId: 'acc-tfsa', countTowardRoom: true }
+        );
+
+        // 5-month Net Worth trend leading up to today
+        const makeHistDate = (monthsAgo) => {
+          const d = new Date(y, selectedDate.getMonth() - monthsAgo, 1);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
+        };
+        appState.netWorthHistory = [
+          { date: makeHistDate(4), assets: 83200, liabilities: 7400, netWorth: 75800 },
+          { date: makeHistDate(3), assets: 86900, liabilities: 6850, netWorth: 80050 },
+          { date: makeHistDate(2), assets: 90400, liabilities: 6200, netWorth: 84200 },
+          { date: makeHistDate(1), assets: 94100, liabilities: 5750, netWorth: 88350 }
+        ];
+        recordNetWorthSnapshot();
+
         const scanRes = runRecurringEngine();
         renderAll();
         showToast(`Sample data loaded • ${scanRes.detectedCount} recurring detected • ${scanRes.newAlertsCount} price hike alert!`);
@@ -3399,6 +4166,8 @@
         appState.bills = [];
         appState.sinkingFunds = [];
         appState.paydays = [];
+        appState.accounts = [];
+        appState.netWorthHistory = [];
         appState.ignoredRecurring = [];
         appState.priceHikeAlerts = [];
         appState.categories = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_CATEGORIES));
